@@ -30,23 +30,23 @@
       display: flex;
       justify-content: center;
     }
+    button { cursor: pointer; touch-action: manipulation; }
     .app-shell {
       width: 100%;
       max-width: 480px;
-      background: rgba(255, 255, 255, 0.88);
+      background: rgba(255, 255, 255, 0.92);
       backdrop-filter: blur(12px);
       min-height: 100vh;
-      padding-bottom: 88px;
+      padding-bottom: 92px;
       box-shadow: 0 10px 30px rgba(139, 92, 246, 0.12);
       position: relative;
     }
-    /* Header */
     .header {
       padding: 14px 16px 12px;
       display: flex;
       justify-content: space-between;
       align-items: center;
-      background: linear-gradient(90deg, rgba(243,232,255,0.94), rgba(209,250,229,0.94));
+      background: linear-gradient(90deg, rgba(243,232,255,0.95), rgba(209,250,229,0.95));
       border-bottom: 1px solid rgba(139,92,246,0.12);
       position: sticky;
       top: 0;
@@ -70,21 +70,20 @@
       border-radius: 99px; font-size: 10px; font-weight: 500;
     }
 
-    /* Profile Section */
     .couple-hero {
       padding: 16px 16px 10px;
       display: grid;
       grid-template-columns: 1fr 1fr;
       gap: 12px;
     }
-    .partner-box { display: flex; flex-direction: column; align-items: center; padding: 6px 4px; }
+    .partner-box { display: flex; flex-direction: column; align-items: center; padding: 6px 4px; position: relative; }
     .avatar-ring {
       width: 94px; height: 94px; border-radius: 50%;
       display: flex; align-items: center; justify-content: center;
       position: relative; cursor: pointer; overflow: hidden;
       transition: transform 0.2s;
     }
-    .avatar-ring:active { transform: scale(0.96); }
+    .avatar-ring:active { transform: scale(0.95); }
     .dog-ring {
       background: radial-gradient(circle, #ffffff 45%, #d1fae5 100%);
       border: 4px solid var(--green-main);
@@ -102,18 +101,23 @@
       background: rgba(0,0,0,0.48); color: #fff;
       font-size: 9px; text-align: center; padding: 2px 0;
     }
+    .online-dot {
+      width: 12px; height: 12px; border-radius: 50%;
+      background: #9ca3af; border: 2px solid #fff;
+      display: inline-block; vertical-align: middle; margin-right: 4px;
+    }
+    .online-dot.active { background: #10b981; box-shadow: 0 0 6px #10b981; }
     .status-bubble {
       padding: 3px 10px; border-radius: 99px; font-size: 11px; font-weight: 500;
       background: #fff; box-shadow: 0 2px 8px rgba(0,0,0,0.08);
-      margin-bottom: 6px; max-width: 150px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+      margin-bottom: 6px; max-width: 155px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
     }
     .dog-bubble { border: 1.5px solid var(--green-border); color: var(--green-dark); }
     .girl-bubble { border: 1.5px solid var(--purple-border); color: var(--purple-dark); }
-    .partner-name { margin-top: 8px; font-size: 14px; font-weight: 700; }
+    .partner-name { margin-top: 8px; font-size: 14px; font-weight: 700; display: flex; align-items: center; }
     .dog-name { color: var(--green-dark); }
     .girl-name { color: var(--purple-dark); }
 
-    /* Quick Status Bar */
     .quick-bar {
       margin: 0 14px 12px;
       padding: 8px 10px;
@@ -125,10 +129,13 @@
     .quick-bar::-webkit-scrollbar { display: none; }
     .q-btn {
       flex-shrink: 0; border: 1px solid #e5e7eb; background: #f9fafb;
-      padding: 5px 10px; border-radius: 99px; font-size: 11px; cursor: pointer;
+      padding: 6px 11px; border-radius: 99px; font-size: 11px; transition: 0.15s;
+    }
+    .q-btn.active {
+      background: var(--purple-soft); border-color: var(--purple-main);
+      color: var(--purple-dark); font-weight: 600;
     }
 
-    /* Cards */
     .card {
       margin: 0 14px 12px;
       background: #fff;
@@ -138,24 +145,22 @@
       box-shadow: 0 4px 14px rgba(139, 92, 246, 0.05);
     }
     .card-green { border-color: rgba(16, 185, 129, 0.25); background: linear-gradient(180deg, #ffffff 0%, #f0fdf4 100%); }
-    .card-title { font-size: 14px; font-weight: 700; margin: 0 0 10px; display: flex; align-items: center; justify-content: space-between; }
+    .card-title { font-size: 14px; font-weight: 700; margin: 0 0 10px; display: flex; align-items: center; justify-content: space-between; gap: 6px; }
 
-    /* Mood Check-in */
     .mood-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; margin-bottom: 10px; }
     .mood-btn {
       background: #faf5ff; border: 1.5px solid #ede9fe; border-radius: 12px;
-      padding: 8px 0; font-size: 22px; cursor: pointer; transition: 0.15s;
+      padding: 8px 0; font-size: 22px; transition: 0.15s;
     }
     .mood-btn.selected { border-color: var(--purple-main); background: var(--purple-soft); transform: scale(1.06); }
     .need-row { display: flex; gap: 6px; flex-wrap: wrap; }
     .need-btn {
-      flex: 1; min-width: 95px; padding: 6px 8px; border-radius: 99px;
+      flex: 1; min-width: 95px; padding: 7px 8px; border-radius: 99px;
       border: 1.5px solid var(--purple-border); background: #fff;
-      font-size: 11px; font-weight: 500; color: var(--purple-dark); cursor: pointer;
+      font-size: 11px; font-weight: 500; color: var(--purple-dark);
     }
     .need-btn.selected { background: var(--purple-main); color: #fff; border-color: var(--purple-main); }
 
-    /* GPS Card */
     .gps-map-box {
       background: linear-gradient(135deg, #e0f2fe 0%, #dcfce7 50%, #f3e8ff 100%);
       border-radius: 14px; padding: 12px; border: 1px solid var(--green-border);
@@ -172,20 +177,19 @@
       font-size: 11px; color: var(--text-muted);
     }
     .btn-mini {
-      border: none; border-radius: 99px; padding: 5px 10px; font-size: 11px; font-weight: 600; cursor: pointer;
+      border: none; border-radius: 99px; padding: 6px 12px; font-size: 11px; font-weight: 600;
     }
     .btn-green { background: var(--green-main); color: #fff; }
     .btn-purple { background: var(--purple-main); color: #fff; }
+    .btn-danger { background: #ef4444; color: #fff; }
 
-    /* Two Column Grid */
     .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 0 14px 12px; }
     .two-col .card { margin: 0; padding: 11px; }
 
-    /* Budget Pills */
     .budget-pills { display: flex; gap: 6px; margin-bottom: 10px; overflow-x: auto; }
     .b-pill {
-      padding: 4px 10px; border-radius: 99px; font-size: 11px; border: 1px solid #d1d5db;
-      background: #fff; cursor: pointer; white-space: nowrap;
+      padding: 5px 10px; border-radius: 99px; font-size: 11px; border: 1px solid #d1d5db;
+      background: #fff; white-space: nowrap;
     }
     .b-pill.active { background: var(--green-soft); border-color: var(--green-main); color: var(--green-dark); font-weight: 600; }
     .place-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
@@ -196,32 +200,29 @@
     .place-item h5 { margin: 0 0 3px; font-size: 12px; color: var(--purple-dark); }
     .place-item p { margin: 0 0 6px; font-size: 10px; color: var(--text-muted); }
 
-    /* Stickers */
     .sticker-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
     .sticker-btn {
       background: linear-gradient(180deg, #faf5ff, #ecfdf5);
       border: 1.5px solid var(--purple-border); border-radius: 14px;
-      padding: 8px 4px; text-align: center; cursor: pointer;
+      padding: 8px 4px; text-align: center;
     }
     .sticker-btn span { display: block; font-size: 20px; }
     .sticker-btn small { font-size: 10px; font-weight: 600; color: var(--purple-dark); }
 
-    /* Bottom Nav */
     .bottom-nav {
       position: fixed; bottom: 0; width: 100%; max-width: 480px;
-      background: rgba(255,255,255,0.96); backdrop-filter: blur(10px);
+      background: rgba(255,255,255,0.97); backdrop-filter: blur(10px);
       border-top: 1px solid #ede9fe;
       display: grid; grid-template-columns: repeat(5, 1fr);
       padding: 8px 4px 18px; z-index: 30;
     }
     .nav-item {
       background: none; border: none; display: flex; flex-direction: column;
-      align-items: center; gap: 2px; color: var(--text-muted); font-size: 10px; cursor: pointer;
+      align-items: center; gap: 2px; color: var(--text-muted); font-size: 10px;
     }
     .nav-item.active { color: var(--purple-main); font-weight: 700; }
     .nav-item span { font-size: 18px; }
 
-    /* Floating Sticker Popup */
     .sticker-toast {
       position: fixed; top: 42%; left: 50%; transform: translate(-50%, -50%) scale(0.5);
       background: rgba(255,255,255,0.96); border: 3px solid var(--purple-main);
@@ -232,31 +233,40 @@
     }
     .sticker-toast.show { opacity: 1; transform: translate(-50%, -50%) scale(1); }
 
-    /* Modal */
     .modal-bg {
-      position: fixed; inset: 0; background: rgba(17,24,39,0.5);
+      position: fixed; inset: 0; background: rgba(17,24,39,0.6);
       display: none; align-items: center; justify-content: center; padding: 16px; z-index: 90;
     }
     .modal-bg.open { display: flex; }
     .modal-card {
       background: #fff; border-radius: 20px; padding: 18px; width: 100%; max-width: 360px;
-      box-shadow: 0 20px 40px rgba(0,0,0,0.2);
+      box-shadow: 0 20px 40px rgba(0,0,0,0.2); max-height: 90vh; overflow-y: auto;
     }
     .input-field {
-      width: 100%; padding: 9px 12px; border: 1.5px solid #e5e7eb; border-radius: 12px;
-      margin-bottom: 10px; font-size: 13px;
+      width: 100%; padding: 10px 12px; border: 1.5px solid #e5e7eb; border-radius: 12px;
+      margin-bottom: 10px; font-size: 14px; background: #fff;
     }
     .tab-page { display: none; }
     .tab-page.active { display: block; }
     .list-item {
       padding: 9px 10px; border-radius: 12px; background: #f9fafb;
       border: 1px solid #f3f4f6; margin-bottom: 8px; font-size: 12px;
-      display: flex; justify-content: space-between; align-items: center;
+      display: flex; justify-content: space-between; align-items: center; gap: 8px;
     }
     .anni-banner {
       background: linear-gradient(135deg, #f3e8ff, #d1fae5);
       border-radius: 14px; padding: 12px; margin-bottom: 12px;
       border: 1px solid var(--purple-border);
+    }
+    .free-slot-box {
+      background: #ecfdf5; border: 1px solid var(--green-border);
+      border-radius: 12px; padding: 10px; margin-bottom: 10px; font-size: 11px;
+    }
+    .del-btn {
+      background: none; border: none; color: #9ca3af; font-size: 13px; padding: 2px 6px;
+    }
+    .mem-photo {
+      width: 100%; max-height: 180px; object-fit: cover; border-radius: 10px; margin-top: 6px;
     }
   </style>
 </head>
@@ -271,66 +281,71 @@
           <p id="roleSubtitle">กำลังเชื่อมต่อ...</p>
         </div>
       </div>
-      <div class="day-badge" onclick="switchTab('settings')">
-        <div class="day-count">❤️ คบกัน <span id="dayCountText">0</span> วัน</div>
-        <div class="duration-sub" id="durationBreakdown">0 ปี 0 เดือน 0 วัน</div>
-        <div class="anni-pill" id="anniText">แตะตั้งค่าวันเริ่มคบ</div>
+      <div class="day-badge" id="headerDateBadge">
+        <div class="day-count" id="dayCountWrapper">❤️ แตะตั้งค่าวันเริ่มคบ</div>
+        <div class="duration-sub" id="durationBreakdown"></div>
+        <div class="anni-pill" id="anniText">ห้องคู่รักส่วนตัว</div>
       </div>
     </div>
 
     <!-- TAB 1: HOME -->
     <div id="tab-home" class="tab-page active">
-      <!-- Couple Hero -->
       <div class="couple-hero">
-        <!-- Dog (Green) -->
+        <!-- Puppy (Green) -->
         <div class="partner-box">
-          <div class="status-bubble dog-bubble" id="dogStatusBubble">เรียนอยู่ 📚</div>
-          <div class="avatar-ring dog-ring" onclick="openProfileEdit('dog')">
+          <div class="status-bubble dog-bubble" id="dogStatusBubble">ยังไม่ตั้งสถานะ</div>
+          <div class="avatar-ring dog-ring" id="dogAvatarBtn">
             <span class="avatar-emoji" id="dogEmoji">🐶</span>
-            <img id="dogImg" class="avatar-img" alt="dog" />
-            <div class="photo-hint">📷 แตะใส่รูป</div>
+            <img id="dogImg" class="avatar-img" alt="Puppy" />
+            <div class="photo-hint">📷 แตะแก้ไข</div>
           </div>
-          <div class="partner-name dog-name"><span id="dogNameText">แฟน (โฮ่ง)</span> 🐶</div>
+          <div class="partner-name dog-name">
+            <span class="online-dot" id="dogOnlineDot"></span>
+            <span id="dogNameText">Puppy 💚</span>
+          </div>
         </div>
 
-        <!-- Girl (Purple) -->
+        <!-- Mmm (Purple) -->
         <div class="partner-box">
-          <div class="status-bubble girl-bubble" id="girlStatusBubble">คิดถึงนะ 💜</div>
-          <div class="avatar-ring girl-ring" onclick="openProfileEdit('girl')">
+          <div class="status-bubble girl-bubble" id="girlStatusBubble">ยังไม่ตั้งสถานะ</div>
+          <div class="avatar-ring girl-ring" id="girlAvatarBtn">
             <span class="avatar-emoji" id="girlEmoji">👩🏻‍🦰</span>
-            <img id="girlImg" class="avatar-img" alt="girl" />
-            <div class="photo-hint">📷 แตะใส่รูป</div>
+            <img id="girlImg" class="avatar-img" alt="Mmm" />
+            <div class="photo-hint">📷 แตะแก้ไข</div>
           </div>
-          <div class="partner-name girl-name"><span id="girlNameText">ฉัน (โบว์)</span> 👩🏻‍🦰</div>
+          <div class="partner-name girl-name">
+            <span class="online-dot" id="girlOnlineDot"></span>
+            <span id="girlNameText">Mmm 💜</span>
+          </div>
         </div>
       </div>
 
       <!-- One-tap Quick Status -->
       <div class="quick-bar">
-        <button class="q-btn" onclick="setQuickStatus('เรียนอยู่ 📚')">📚 เรียนอยู่</button>
-        <button class="q-btn" onclick="setQuickStatus('เหนื่อย 😴')">😴 เหนื่อย</button>
-        <button class="q-btn" onclick="setQuickStatus('คิดถึงนะ 💜')">💜 คิดถึง</button>
-        <button class="q-btn" onclick="setQuickStatus('กินข้าวอยู่ 🍜')">🍜 กินข้าว</button>
-        <button class="q-btn" onclick="setQuickStatus('ว่างแล้ว 📞')">📞 ว่างแล้ว</button>
+        <button type="button" class="q-btn" data-status="เรียนอยู่ 📚">📚 เรียนอยู่</button>
+        <button type="button" class="q-btn" data-status="เหนื่อย 😴">😴 เหนื่อย</button>
+        <button type="button" class="q-btn" data-status="คิดถึงนะ 💜">💜 คิดถึง</button>
+        <button type="button" class="q-btn" data-status="กินข้าวอยู่ 🍜">🍜 กินข้าว</button>
+        <button type="button" class="q-btn" data-status="ว่างแล้ว 📞">📞 ว่างแล้ว</button>
       </div>
 
       <!-- Mood Check-in -->
       <div class="card">
         <div class="card-title">
           <span>เช็กอินความรู้สึกวันนี้</span>
-          <span style="font-size:11px; color:var(--purple-main);" id="partnerMoodSummary">โฮ่ง: 🥰 อยากคุย</span>
+          <span style="font-size:11px; color:var(--purple-main);" id="partnerMoodSummary">รออีกฝ่ายเช็กอิน</span>
         </div>
         <div class="mood-grid">
-          <button class="mood-btn" onclick="selectMood('🥰')">🥰</button>
-          <button class="mood-btn" onclick="selectMood('🥺')">🥺</button>
-          <button class="mood-btn" onclick="selectMood('😴')">😴</button>
-          <button class="mood-btn" onclick="selectMood('😣')">😣</button>
-          <button class="mood-btn" onclick="selectMood('😭')">😭</button>
+          <button type="button" class="mood-btn" data-mood="🥰">🥰</button>
+          <button type="button" class="mood-btn" data-mood="🥺">🥺</button>
+          <button type="button" class="mood-btn" data-mood="😴">😴</button>
+          <button type="button" class="mood-btn" data-mood="😣">😣</button>
+          <button type="button" class="mood-btn" data-mood="😭">😭</button>
         </div>
         <div class="need-row">
-          <button class="need-btn" onclick="selectNeed('อยากให้ปลอบ 🫂')">🥺 อยากให้ปลอบ 🫂</button>
-          <button class="need-btn" onclick="selectNeed('อยากคุย 💬')">💜 อยากคุย 💬</button>
-          <button class="need-btn" onclick="selectNeed('ขออยู่เงียบๆ 🤫')">💚 ขออยู่เงียบๆ 🤫</button>
+          <button type="button" class="need-btn" data-need="อยากให้ปลอบ 🫂">🥺 อยากให้ปลอบ 🫂</button>
+          <button type="button" class="need-btn" data-need="อยากคุย 💬">💜 อยากคุย 💬</button>
+          <button type="button" class="need-btn" data-need="ขออยู่เงียบๆ 🤫">💚 ขออยู่เงียบๆ 🤫</button>
         </div>
       </div>
 
@@ -338,25 +353,25 @@
       <div class="card card-green">
         <div class="card-title">
           <span>พิกัดแฟนเรียลไทม์ 📍 GPS Live</span>
-          <button class="btn-mini btn-green" onclick="updateMyGPS()">อัปเดตพิกัดฉัน</button>
+          <button type="button" class="btn-mini btn-green" id="toggleGpsBtn">เริ่มแชร์พิกัด Live</button>
         </div>
         <div class="gps-map-box">
           <div class="gps-pin-card">
             <div style="font-size:20px;">🐶💚</div>
-            <h4 id="gpsDogName">โฮ่ง</h4>
-            <p id="gpsDogLoc">แตะอัปเดตเพื่อแชร์พิกัด</p>
-            <a id="gpsDogMapLink" href="#" target="_blank" style="font-size:10px; color:var(--green-dark); display:none;">เปิดแผนที่ ↗</a>
+            <h4 id="gpsDogName">Puppy 💚</h4>
+            <p id="gpsDogLoc">ยังไม่เปิดแชร์พิกัด</p>
+            <a id="gpsDogMapLink" href="#" target="_blank" rel="noopener" style="font-size:10px; color:var(--green-dark); display:none;">เปิดแผนที่ ↗</a>
           </div>
           <div class="gps-pin-card">
             <div style="font-size:20px;">👩🏻‍🦰💜</div>
-            <h4 id="gpsGirlName">โบว์</h4>
-            <p id="gpsGirlLoc">แตะอัปเดตเพื่อแชร์พิกัด</p>
-            <a id="gpsGirlMapLink" href="#" target="_blank" style="font-size:10px; color:var(--purple-dark); display:none;">เปิดแผนที่ ↗</a>
+            <h4 id="gpsGirlName">Mmm 💜</h4>
+            <p id="gpsGirlLoc">ยังไม่เปิดแชร์พิกัด</p>
+            <a id="gpsGirlMapLink" href="#" target="_blank" rel="noopener" style="font-size:10px; color:var(--purple-dark); display:none;">เปิดแผนที่ ↗</a>
           </div>
         </div>
         <div class="gps-footer">
           <span id="distanceText">ระยะห่าง: รอพิกัดทั้งสองเครื่อง</span>
-          <span>เรียลไทม์</span>
+          <span id="gpsLiveStatus">● ปิดการแชร์อยู่</span>
         </div>
       </div>
 
@@ -364,13 +379,13 @@
       <div class="card">
         <div class="card-title">
           <span>แนะนำที่เที่ยวตามงบ 🗺️✨</span>
-          <button class="btn-mini btn-purple" onclick="openModal('placeModal')">+ เพิ่มที่เที่ยว</button>
+          <button type="button" class="btn-mini btn-purple" data-open-modal="placeModal">+ เพิ่มที่เที่ยว</button>
         </div>
         <div class="budget-pills">
-          <button class="b-pill active" onclick="filterBudget('all', this)">ทั้งหมด</button>
-          <button class="b-pill" onclick="filterBudget('low', this)">ประหยัด &lt;300฿</button>
-          <button class="b-pill" onclick="filterBudget('mid', this)">กำลังดี 300-800฿</button>
-          <button class="b-pill" onclick="filterBudget('high', this)">ชิลๆ 800-1500฿</button>
+          <button type="button" class="b-pill active" data-tier="all">ทั้งหมด</button>
+          <button type="button" class="b-pill" data-tier="low">ประหยัด &lt;300฿</button>
+          <button type="button" class="b-pill" data-tier="mid">กำลังดี 300-800฿</button>
+          <button type="button" class="b-pill" data-tier="high">ชิลๆ 800-1500฿</button>
         </div>
         <div class="place-grid" id="homePlaceGrid"></div>
       </div>
@@ -379,82 +394,82 @@
       <div class="two-col">
         <div class="card">
           <div class="card-title" style="font-size:13px;">ตารางชนกัน 📅🔍</div>
-          <div style="font-size:11px; background:var(--green-soft); color:var(--green-dark); padding:6px 8px; border-radius:10px; margin-bottom:6px; font-weight:600;">
-            ✅ เช็กเวลาว่างตรงกัน
+          <div id="homeFreeSlotSummary" style="font-size:11px; background:var(--green-soft); color:var(--green-dark); padding:6px 8px; border-radius:10px; margin-bottom:6px; font-weight:600;">
+            แตะเพื่อใส่ตารางเรียน
           </div>
-          <button class="btn-mini btn-green" style="width:100%;" onclick="switchTab('calendar')">ดูตาราง & โทรคุย 📞</button>
+          <button type="button" class="btn-mini btn-green" style="width:100%;" data-goto="calendar">หาเวลาว่างโทรคุย 📞</button>
         </div>
         <div class="card">
           <div class="card-title" style="font-size:13px;">ความทรงจำ & หนัง 🎬</div>
-          <div id="homeLastMemory" style="font-size:11px; color:var(--text-muted); margin-bottom:6px;">
-            🎬 Inside Out 2
+          <div id="homeLastMemory" style="font-size:11px; color:var(--text-muted); margin-bottom:6px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">
+            ยังไม่มีบันทึกความทรงจำ
           </div>
-          <button class="btn-mini btn-purple" style="width:100%;" onclick="switchTab('memory')">เปิดสมุดบันทึก 📖</button>
+          <button type="button" class="btn-mini btn-purple" style="width:100%;" data-goto="memory">เปิดสมุดบันทึก 📖</button>
         </div>
       </div>
 
       <!-- Couple Stickers -->
       <div class="card">
-        <div class="card-title">สติกเกอร์คู่รัก 🐶💕👩🏻‍🦰</div>
+        <div class="card-title">ส่งสติกเกอร์หาแฟน 🐶💕👩🏻‍🦰</div>
         <div class="sticker-row">
-          <button class="sticker-btn" onclick="sendSticker('🐶🤗👩🏻‍🦰', 'กอดแน่นๆ น้า!')"><span>🐶🤗👩🏻‍🦰</span><small>Hug</small></button>
-          <button class="sticker-btn" onclick="sendSticker('🐶🥺💜', 'คิดถึงที่สุดเลย')"><span>🐶🥺💜</span><small>Miss You</small></button>
-          <button class="sticker-btn" onclick="sendSticker('👩🏻‍🦰💚🐶', 'ส่งหัวใจให้ฮับ')"><span>👩🏻‍🦰💚🐶</span><small>Give Heart</small></button>
-          <button class="sticker-btn" onclick="sendSticker('🐶🎉👩🏻‍🦰', 'สู้ๆ นะคนเก่ง!')"><span>🐶🎉👩🏻‍🦰</span><small>Cheer Up</small></button>
+          <button type="button" class="sticker-btn" data-emoji="🐶🤗👩🏻‍🦰" data-text="กอดแน่นๆ น้า!"><span>🐶🤗👩🏻‍🦰</span><small>กอดแน่นๆ</small></button>
+          <button type="button" class="sticker-btn" data-emoji="🐶🥺💜" data-text="คิดถึงที่สุดเลย"><span>🐶🥺💜</span><small>คิดถึง</small></button>
+          <button type="button" class="sticker-btn" data-emoji="👩🏻‍🦰💚🐶" data-text="ส่งหัวใจให้ฮับ"><span>👩🏻‍🦰💚🐶</span><small>ส่งหัวใจ</small></button>
+          <button type="button" class="sticker-btn" data-emoji="🐶🎉👩🏻‍🦰" data-text="สู้ๆ นะคนเก่ง!"><span>🐶🎉👩🏻‍🦰</span><small>สู้ๆ นะ</small></button>
         </div>
       </div>
     </div>
 
-    <!-- TAB 2: CALENDAR & SCHEDULE COLLISION -->
+    <!-- TAB 2: CALENDAR & OVERLAP -->
     <div id="tab-calendar" class="tab-page">
       <div class="card">
         <div class="card-title">
           <span>สรุปวันครบรอบของเรา ❤️</span>
-          <button class="btn-mini btn-purple" onclick="switchTab('settings')">แก้ไขอันนี้</button>
+          <button type="button" class="btn-mini btn-purple" data-goto="settings">ตั้งค่าวันคบ</button>
         </div>
         <div class="anni-banner" id="calendarAnniSummary"></div>
 
         <div class="card-title">
           <span>ปฏิทินคู่ & นัดสำคัญ 🗓️</span>
-          <button class="btn-mini btn-purple" onclick="openModal('eventModal')">+ เพิ่มนัดเดต</button>
+          <button type="button" class="btn-mini btn-purple" data-open-modal="eventModal">+ เพิ่มนัดเดต</button>
         </div>
         <div id="eventList"></div>
       </div>
 
       <div class="card">
         <div class="card-title">
-          <span>ตารางเรียน & วันสอบชนกัน 📚</span>
-          <button class="btn-mini btn-green" onclick="openModal('scheduleModal')">+ เพิ่มตาราง</button>
+          <span>ตารางเรียน & หาเวลาว่างโทรคุย 📞</span>
+          <button type="button" class="btn-mini btn-green" data-open-modal="scheduleModal">+ เพิ่มตาราง</button>
         </div>
-        <p style="font-size:11px; color:var(--text-muted); margin-top:0;">ใส่เวลาเรียนหรือวันสอบ แอปจะหาช่วงว่างที่ตรงกันให้โทรคุย</p>
+        <div class="free-slot-box" id="freeSlotResult"></div>
         <div id="scheduleList"></div>
       </div>
     </div>
 
-    <!-- TAB 3: FULL MAP & PLACES -->
+    <!-- TAB 3: MAP -->
     <div id="tab-map" class="tab-page">
       <div class="card card-green">
         <div class="card-title">
           <span>แผนที่ GPS คู่รัก 📍</span>
-          <button class="btn-mini btn-green" onclick="updateMyGPS()">รีเฟรชพิกัด</button>
+          <button type="button" class="btn-mini btn-green" id="toggleGpsBtn2">สลับแชร์พิกัด</button>
         </div>
         <div id="fullGpsInfo" style="font-size:12px; line-height:1.6;"></div>
       </div>
       <div class="card">
         <div class="card-title">
           <span>ลิสต์ที่เที่ยวตามงบทั้งหมด 🗺️</span>
-          <button class="btn-mini btn-purple" onclick="openModal('placeModal')">+ เพิ่มสถานที่</button>
+          <button type="button" class="btn-mini btn-purple" data-open-modal="placeModal">+ เพิ่มสถานที่</button>
         </div>
         <div id="allPlaceList"></div>
       </div>
     </div>
 
-    <!-- TAB 4: MEMORY BOOK & MOVIES -->
+    <!-- TAB 4: MEMORY -->
     <div id="tab-memory" class="tab-page">
       <div class="card">
         <div class="card-title">
           <span>สมุดความทรงจำ & หนังที่ดูด้วยกัน 🎬</span>
-          <button class="btn-mini btn-purple" onclick="openModal('memoryModal')">+ เพิ่มบันทึก</button>
+          <button type="button" class="btn-mini btn-purple" data-open-modal="memoryModal">+ เพิ่มบันทึก</button>
         </div>
         <div id="memoryList"></div>
       </div>
@@ -463,35 +478,39 @@
     <!-- TAB 5: SETTINGS -->
     <div id="tab-settings" class="tab-page">
       <div class="card">
-        <div class="card-title">ตั้งค่าเครื่อง & วันเริ่มคบกัน ⚙️</div>
+        <div class="card-title">ตั้งค่าห้องคู่รัก & โปรไฟล์ ⚙️</div>
+        <div class="list-item">
+          <span>รหัสห้องลับของคู่คุณ:</span>
+          <b id="displayRoomCode" style="color:var(--purple-dark); letter-spacing:1px;">-</b>
+        </div>
         <div class="list-item">
           <span>เครื่องนี้ใช้งานในชื่อ:</span>
-          <button class="btn-mini btn-purple" onclick="openModal('roleModal')" id="currentRoleBtn">เลือกบทบาท</button>
+          <button type="button" class="btn-mini btn-purple" data-open-modal="setupModal" id="currentRoleBtn">เลือกบทบาท</button>
         </div>
         <div class="list-item">
-          <span>โปรไฟล์ฝั่งน้องหมา (สีเขียว)</span>
-          <button class="btn-mini btn-green" onclick="openProfileEdit('dog')">แก้ไข 🐶</button>
+          <span>โปรไฟล์ Puppy 💚</span>
+          <button type="button" class="btn-mini btn-green" id="editDogSettingsBtn">แก้ไข Puppy 💚</button>
         </div>
         <div class="list-item">
-          <span>โปรไฟล์ฝั่งผู้หญิง (สีม่วง)</span>
-          <button class="btn-mini btn-purple" onclick="openProfileEdit('girl')">แก้ไข 👩🏻‍🦰</button>
+          <span>โปรไฟล์ Mmm 💜</span>
+          <button type="button" class="btn-mini btn-purple" id="editGirlSettingsBtn">แก้ไข Mmm 💜</button>
         </div>
         <div style="margin-top:12px; padding-top:10px; border-top:1px dashed #e5e7eb;">
-          <label style="font-size:12px; font-weight:700; color:var(--purple-dark);">❤️ วันที่เริ่มคบกัน (ระบบจะคำนวณปีและวันครบรอบให้อัตโนมัติ)</label>
+          <label style="font-size:12px; font-weight:700; color:var(--purple-dark);">❤️ วันที่เริ่มคบกัน (คำนวณปีและวันครบรอบอัตโนมัติ)</label>
           <input type="date" id="startDateInput" class="input-field" style="margin-top:6px;" />
           <div id="settingsPreviewBox" style="font-size:12px; background:#faf5ff; padding:10px; border-radius:12px; margin-bottom:10px; color:var(--purple-dark);"></div>
-          <button class="btn-mini btn-purple" style="width:100%; padding:10px;" onclick="saveStartDate()">บันทึกวันที่เริ่มคบกัน</button>
+          <button type="button" class="btn-mini btn-purple" style="width:100%; padding:11px; font-size:13px;" id="saveStartDateBtn">บันทึกวันที่เริ่มคบกัน</button>
         </div>
       </div>
     </div>
 
     <!-- Bottom Navigation -->
     <div class="bottom-nav">
-      <button class="nav-item active" onclick="switchTab('home', this)"><span>🏠</span>หน้าหลัก</button>
-      <button class="nav-item" onclick="switchTab('calendar', this)"><span>📅</span>ปฏิทิน</button>
-      <button class="nav-item" onclick="switchTab('map', this)"><span>📍</span>แผนที่</button>
-      <button class="nav-item" onclick="switchTab('memory', this)"><span>📖</span>ความทรงจำ</button>
-      <button class="nav-item" onclick="switchTab('settings', this)"><span>⚙️</span>ตั้งค่า</button>
+      <button type="button" class="nav-item active" data-tab="home"><span>🏠</span>หน้าหลัก</button>
+      <button type="button" class="nav-item" data-tab="calendar"><span>📅</span>ปฏิทิน</button>
+      <button type="button" class="nav-item" data-tab="map"><span>📍</span>แผนที่</button>
+      <button type="button" class="nav-item" data-tab="memory"><span>📖</span>ความทรงจำ</button>
+      <button type="button" class="nav-item" data-tab="settings"><span>⚙️</span>ตั้งค่า</button>
     </div>
   </div>
 
@@ -501,16 +520,23 @@
     <div id="toastText" style="font-size:15px; font-weight:700; color:var(--purple-dark); margin-top:6px;">กอดแน่นๆ น้า!</div>
   </div>
 
-  <!-- Role Selection Modal -->
-  <div id="roleModal" class="modal-bg">
+  <!-- Room & Role Setup Modal -->
+  <div id="setupModal" class="modal-bg">
     <div class="modal-card" style="text-align:center;">
-      <h3 style="margin-top:0; color:var(--purple-dark);">เครื่องนี้เป็นของใครเอ่ย? 💜💚</h3>
-      <p style="font-size:12px; color:var(--text-muted);">เลือกเพื่อให้ระบบซิงก์สถานะและพิกัด GPS ได้ถูกต้อง</p>
-      <button class="btn-mini btn-purple" style="width:100%; padding:12px; margin-bottom:10px; font-size:14px;" onclick="setMyRole('girl')">
-        👩🏻‍🦰 ฉัน (ผู้หญิง - ชอบสีม่วง 💜)
+      <h3 style="margin-top:0; color:var(--purple-dark);">ยินดีต้อนรับสู่ NearU 💜💚</h3>
+      <p style="font-size:12px; color:var(--text-muted); margin-bottom:10px;">
+        ตั้งรหัสห้องลับของคู่คุณ (เช่น <b>LOVE-8829</b>) หรือกรอกรหัสเดียวกับที่แฟนสร้างไว้เพื่อเชื่อมต่อกัน
+      </p>
+      <div style="display:flex; gap:6px; margin-bottom:12px;">
+        <input type="text" id="roomCodeInput" class="input-field" style="margin-bottom:0; text-transform:uppercase; font-weight:700; text-align:center;" placeholder="รหัสห้องลับ เช่น LOVE-8829" />
+        <button type="button" class="btn-mini btn-green" id="genRoomBtn" style="white-space:nowrap;">สุ่มรหัสใหม่</button>
+      </div>
+      <p style="font-size:12px; color:var(--text-muted); margin-bottom:8px;">เครื่องนี้เป็นของใครเอ่ย?</p>
+      <button type="button" class="btn-mini btn-purple" style="width:100%; padding:12px; margin-bottom:8px; font-size:14px;" id="chooseMmmBtn">
+        เข้าใช้งานในชื่อ Mmm 💜
       </button>
-      <button class="btn-mini btn-green" style="width:100%; padding:12px; font-size:14px;" onclick="setMyRole('dog')">
-        🐶 แฟน (น้องหมา - ชอบสีเขียว 💚)
+      <button type="button" class="btn-mini btn-green" style="width:100%; padding:12px; font-size:14px;" id="choosePuppyBtn">
+        เข้าใช้งานในชื่อ Puppy 💚
       </button>
     </div>
   </div>
@@ -519,15 +545,15 @@
   <div id="profileModal" class="modal-bg">
     <div class="modal-card">
       <h3 style="margin-top:0;" id="profileModalTitle">แก้ไขโปรไฟล์</h3>
-      <label style="font-size:12px;">ชื่อเล่นที่แสดงในแอป</label>
+      <label style="font-size:12px;">ชื่อที่แสดงในแอป</label>
       <input type="text" id="editNameInput" class="input-field" />
-      <label style="font-size:12px;">เลือกรูปโปรไฟล์ใหม่จากเครื่อง</label>
+      <label style="font-size:12px;">เลือกรูปโปรไฟล์ใหม่จากเครื่อง (ครอปจัตุรัสอัตโนมัติ)</label>
       <input type="file" id="editPhotoInput" accept="image/*" class="input-field" />
       <div style="display:flex; gap:8px;">
-        <button class="btn-mini" style="flex:1; background:#e5e7eb;" onclick="resetAvatarPhoto()">ใช้รูปอีโมจิเดิม</button>
-        <button class="btn-mini btn-purple" style="flex:1; padding:10px;" onclick="saveProfileEdit()">บันทึก</button>
+        <button type="button" class="btn-mini" style="flex:1; background:#e5e7eb;" id="resetPhotoBtn">ใช้รูปอีโมจิเดิม</button>
+        <button type="button" class="btn-mini btn-purple" style="flex:1; padding:10px;" id="saveProfileBtn">บันทึก</button>
       </div>
-      <button class="btn-mini" style="width:100%; margin-top:8px; background:none; color:var(--text-muted);" onclick="closeModal('profileModal')">ยกเลิก</button>
+      <button type="button" class="btn-mini" style="width:100%; margin-top:8px; background:none; color:var(--text-muted);" data-close-modal="profileModal">ยกเลิก</button>
     </div>
   </div>
 
@@ -542,9 +568,9 @@
         <option value="mid">กำลังดี 300-800฿</option>
         <option value="high">ชิลๆ 800-1500฿</option>
       </select>
-      <input type="text" id="placeMap" class="input-field" placeholder="ลิงก์ Google Maps (ถ้ามี)" />
-      <button class="btn-mini btn-green" style="width:100%; padding:10px;" onclick="addPlace()">บันทึกสถานที่</button>
-      <button class="btn-mini" style="width:100%; margin-top:6px; background:none;" onclick="closeModal('placeModal')">ปิด</button>
+      <input type="text" id="placeMap" class="input-field" placeholder="ลิงก์ Google Maps (https://...)" />
+      <button type="button" class="btn-mini btn-green" style="width:100%; padding:10px;" id="savePlaceBtn">บันทึกสถานที่</button>
+      <button type="button" class="btn-mini" style="width:100%; margin-top:6px; background:none;" data-close-modal="placeModal">ปิด</button>
     </div>
   </div>
 
@@ -553,13 +579,31 @@
     <div class="modal-card">
       <h3 style="margin-top:0;">เพิ่มตารางเรียน / วันสอบ 📚</h3>
       <select id="schedWho" class="input-field">
-        <option value="girl">👩🏻‍🦰 ฉัน (สีม่วง)</option>
-        <option value="dog">🐶 แฟน (สีเขียว)</option>
+        <option value="girl">Mmm 💜</option>
+        <option value="dog">Puppy 💚</option>
+      </select>
+      <select id="schedDay" class="input-field">
+        <option value="1">วันจันทร์</option>
+        <option value="2">วันอังคาร</option>
+        <option value="3">วันพุธ</option>
+        <option value="4">วันพฤหัสบดี</option>
+        <option value="5">วันศุกร์</option>
+        <option value="6">วันเสาร์</option>
+        <option value="0">วันอาทิตย์</option>
       </select>
       <input type="text" id="schedTitle" class="input-field" placeholder="เช่น เรียนแล็บ / สอบมิดเทอม" />
-      <input type="text" id="schedTime" class="input-field" placeholder="วันและเวลา เช่น จันทร์ 09:00 - 12:00" />
-      <button class="btn-mini btn-green" style="width:100%; padding:10px;" onclick="addSchedule()">เพิ่มตาราง</button>
-      <button class="btn-mini" style="width:100%; margin-top:6px; background:none;" onclick="closeModal('scheduleModal')">ปิด</button>
+      <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
+        <div>
+          <label style="font-size:11px; color:var(--text-muted);">เวลาเริ่ม</label>
+          <input type="time" id="schedStart" class="input-field" value="09:00" />
+        </div>
+        <div>
+          <label style="font-size:11px; color:var(--text-muted);">เวลาเลิก</label>
+          <input type="time" id="schedEnd" class="input-field" value="12:00" />
+        </div>
+      </div>
+      <button type="button" class="btn-mini btn-green" style="width:100%; padding:10px;" id="saveScheduleBtn">เพิ่มตาราง</button>
+      <button type="button" class="btn-mini" style="width:100%; margin-top:6px; background:none;" data-close-modal="scheduleModal">ปิด</button>
     </div>
   </div>
 
@@ -569,8 +613,8 @@
       <h3 style="margin-top:0;">เพิ่มนัดเดต / วันสำคัญ ❤️</h3>
       <input type="text" id="eventTitle" class="input-field" placeholder="เช่น ไปเที่ยวทะเล / เดตดูหนัง" />
       <input type="date" id="eventDate" class="input-field" />
-      <button class="btn-mini btn-purple" style="width:100%; padding:10px;" onclick="addEvent()">บันทึกปฏิทิน</button>
-      <button class="btn-mini" style="width:100%; margin-top:6px; background:none;" onclick="closeModal('eventModal')">ปิด</button>
+      <button type="button" class="btn-mini btn-purple" style="width:100%; padding:10px;" id="saveEventBtn">บันทึกปฏิทิน</button>
+      <button type="button" class="btn-mini" style="width:100%; margin-top:6px; background:none;" data-close-modal="eventModal">ปิด</button>
     </div>
   </div>
 
@@ -584,15 +628,18 @@
       </select>
       <input type="text" id="memTitle" class="input-field" placeholder="ชื่อเรื่องหรือเหตุการณ์" />
       <input type="text" id="memNote" class="input-field" placeholder="ความประทับใจสั้นๆ" />
-      <button class="btn-mini btn-purple" style="width:100%; padding:10px;" onclick="addMemory()">บันทึกความทรงจำ</button>
-      <button class="btn-mini" style="width:100%; margin-top:6px; background:none;" onclick="closeModal('memoryModal')">ปิด</button>
+      <label style="font-size:11px; color:var(--text-muted);">แนบรูปภาพความทรงจำ (ไม่บังคับ)</label>
+      <input type="file" id="memPhotoInput" accept="image/*" class="input-field" />
+      <button type="button" class="btn-mini btn-purple" style="width:100%; padding:10px;" id="saveMemoryBtn">บันทึกความทรงจำ</button>
+      <button type="button" class="btn-mini" style="width:100%; margin-top:6px; background:none;" data-close-modal="memoryModal">ปิด</button>
     </div>
   </div>
 
   <!-- Firebase SDK -->
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-    import { getDatabase, ref, set, update, push, onValue } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
+    import { getAuth, signInAnonymously } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+    import { getDatabase, ref, set, update, push, remove, onValue, serverTimestamp, onDisconnect } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
 
     const firebaseConfig = {
       apiKey: "AIzaSyD41qtQUKMrYGZu8vmtgEXugBYYVCyPAhI",
@@ -605,45 +652,133 @@
     };
 
     const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
     const db = getDatabase(app);
-    const roomRef = ref(db, 'nearu_couple_room');
 
+    let currentUser = null;
+    let roomCode = localStorage.getItem('nearu_room_code') || '';
     let myRole = localStorage.getItem('nearu_role') || '';
+    let unsubscribeRoom = null;
     let editingTarget = 'girl';
-    let lastStickerId = '';
+    let lastStickerId = null;
     let currentBudgetFilter = 'all';
     let cachedData = {};
+    let watchId = null;
+    let lastGpsSent = 0;
 
-    if (!myRole) {
-      document.getElementById('roleModal').classList.add('open');
-    } else {
-      updateRoleUI();
+    // Security Helpers
+    function escapeHtml(str) {
+      if (str === null || str === undefined) return '';
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
     }
 
-    window.setMyRole = (role) => {
+    function safeUrl(url, fallback = 'https://maps.google.com') {
+      if (!url) return fallback;
+      const trimmed = String(url).trim();
+      return /^https?:\/\//i.test(trimmed) ? trimmed : fallback;
+    }
+
+    function roomPath(sub = '') {
+      return sub ? `rooms/${roomCode}/${sub}` : `rooms/${roomCode}`;
+    }
+
+    function safeWrite(fn) {
+      if (!roomCode || !currentUser) return openModal('setupModal');
+      fn().catch((err) => {
+        console.error(err);
+        alert('บันทึกไม่สำเร็จ: กรุณาตรวจสอบการเปิด Anonymous Auth และ Rules ใน Firebase Console');
+      });
+    }
+
+    function openModal(id) { document.getElementById(id)?.classList.add('open'); }
+    function closeModal(id) { document.getElementById(id)?.classList.remove('open'); }
+
+    function switchTab(tabName) {
+      document.querySelectorAll('.tab-page').forEach(p => p.classList.remove('active'));
+      document.getElementById('tab-' + tabName)?.classList.add('active');
+      document.querySelectorAll('.nav-item').forEach(n => {
+        n.classList.toggle('active', n.dataset.tab === tabName);
+      });
+    }
+
+    function generateRoomCode() {
+      const code = 'LOVE-' + Math.floor(1000 + Math.random() * 9000);
+      document.getElementById('roomCodeInput').value = code;
+    }
+
+    async function connectToRoom(code, role) {
+      if (!currentUser) {
+        try {
+          const cred = await signInAnonymously(auth);
+          currentUser = cred.user;
+        } catch (e) {
+          alert('กรุณาเปิดใช้งาน Anonymous Sign-in ใน Firebase Console > Authentication ก่อนนะครับ');
+          return;
+        }
+      }
+
+      const cleanCode = code.trim().toUpperCase().replace(/[^A-Z0-9-]/g, '');
+      if (cleanCode.length < 4) return alert('กรุณากรอกรหัสห้องอย่างน้อย 4 ตัวอักษรครับ');
+
+      roomCode = cleanCode;
       myRole = role;
-      localStorage.setItem('nearu_role', role);
-      closeModal('roleModal');
+      localStorage.setItem('nearu_room_code', roomCode);
+      localStorage.setItem('nearu_role', myRole);
+
+      // Register member UID to pass Security Rules
+      await set(ref(db, roomPath(`members/${currentUser.uid}`)), true);
+
+      // Setup presence (online/offline)
+      const onlineRef = ref(db, roomPath(`${myRole}/online`));
+      await set(onlineRef, true);
+      onDisconnect(onlineRef).set(false);
+
+      closeModal('setupModal');
       updateRoleUI();
-    };
+
+      if (unsubscribeRoom) unsubscribeRoom();
+      lastStickerId = null;
+      unsubscribeRoom = onValue(ref(db, roomPath()), (snapshot) => {
+        applyRoomData(snapshot.val() || {});
+      });
+    }
 
     function updateRoleUI() {
-      const label = myRole === 'girl' ? '👩🏻‍🦰 โหมด: ฉัน (สีม่วง)' : '🐶 โหมด: แฟน (สีเขียว)';
-      document.getElementById('roleSubtitle').textContent = label;
+      const label = myRole === 'girl' ? 'Mmm 💜' : 'Puppy 💚';
+      document.getElementById('roleSubtitle').textContent = `${label} • ห้อง ${roomCode}`;
       document.getElementById('currentRoleBtn').textContent = label;
+      document.getElementById('displayRoomCode').textContent = roomCode;
     }
 
-    // Automatic Anniversary Calculator
+    // Boot Auth & Room Connection
+    signInAnonymously(auth).then(async (cred) => {
+      currentUser = cred.user;
+      if (roomCode && myRole) {
+        document.getElementById('roomCodeInput').value = roomCode;
+        await connectToRoom(roomCode, myRole);
+      } else {
+        generateRoomCode();
+        openModal('setupModal');
+      }
+    }).catch(() => {
+      generateRoomCode();
+      openModal('setupModal');
+    });
+
+    // Date & Anniversary Calculator
     function calculateCoupleStats(startDateStr) {
       const start = new Date(startDateStr + 'T00:00:00');
       const now = new Date();
       const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
 
-      // Total days
       const diffTime = today - start;
       const totalDays = Math.max(0, Math.floor(diffTime / (1000 * 60 * 60 * 24)));
 
-      // Exact Years, Months, Days breakdown
       let years = today.getFullYear() - start.getFullYear();
       let months = today.getMonth() - start.getMonth();
       let days = today.getDate() - start.getDate();
@@ -658,8 +793,7 @@
         months += 12;
       }
 
-      // Next Anniversary Date & Year Number
-      let nextAnniYearNumber = years + 1;
+      let nextAnniYearNumber = Math.max(0, years) + 1;
       let nextAnniDate = new Date(start.getFullYear() + nextAnniYearNumber, start.getMonth(), start.getDate());
       if (nextAnniDate < today) {
         nextAnniYearNumber++;
@@ -684,16 +818,23 @@
     }
 
     function renderCoupleDates(startDateStr) {
-      const effectiveStart = startDateStr || '2025-10-08';
-      const stats = calculateCoupleStats(effectiveStart);
+      if (!startDateStr) {
+        document.getElementById('dayCountWrapper').textContent = '❤️ แตะตั้งค่าวันเริ่มคบ';
+        document.getElementById('durationBreakdown').textContent = '';
+        document.getElementById('anniText').textContent = `ห้อง ${roomCode || 'ส่วนตัว'}`;
+        document.getElementById('calendarAnniSummary').innerHTML = `<span style="font-size:12px;">ยังไม่ได้ตั้งค่าวันที่เริ่มคบกัน กดปุ่ม <b>ตั้งค่าวันคบ</b> ด้านบนเพื่อเริ่มนับวัน ❤️</span>`;
+        document.getElementById('settingsPreviewBox').textContent = 'เลือกวันที่เริ่มคบกันด้านบนเพื่อคำนวณวันครบรอบอัตโนมัติ';
+        return;
+      }
 
-      document.getElementById('dayCountText').textContent = stats.totalDays.toLocaleString();
+      const stats = calculateCoupleStats(startDateStr);
+      document.getElementById('dayCountWrapper').innerHTML = `❤️ คบกัน ${stats.totalDays.toLocaleString()} วัน`;
       document.getElementById('durationBreakdown').textContent = `${stats.years} ปี ${stats.months} เดือน ${stats.days} วัน`;
 
       if (stats.daysUntilAnni === 0) {
         document.getElementById('anniText').textContent = `🎉 สุขสันต์วันครบรอบ ${stats.years} ปี!`;
       } else {
-        document.getElementById('anniText').textContent = `ครบรอบ ${stats.nextAnniYearNumber} ปี (${stats.nextAnniFormatted}) • อีก ${stats.daysUntilAnni} วัน`;
+        document.getElementById('anniText').textContent = `ครบรอบ ${stats.nextAnniYearNumber} ปี • อีก ${stats.daysUntilAnni} วัน`;
       }
 
       const summaryHtml = `
@@ -707,59 +848,67 @@
       `;
       document.getElementById('calendarAnniSummary').innerHTML = summaryHtml;
       document.getElementById('settingsPreviewBox').innerHTML = summaryHtml;
-      if (!document.getElementById('startDateInput').value) {
-        document.getElementById('startDateInput').value = effectiveStart;
-      }
+      const dateInput = document.getElementById('startDateInput');
+      if (dateInput && !dateInput.value) dateInput.value = startDateStr;
     }
 
-    // Listen Realtime Data
-    onValue(roomRef, (snapshot) => {
-      const data = snapshot.val() || {};
+    function applyRoomData(data) {
       cachedData = data;
+      const dog = data.dog || { name: 'Puppy 💚', status: 'ยังไม่ตั้งสถานะ' };
+      const girl = data.girl || { name: 'Mmm 💜', status: 'ยังไม่ตั้งสถานะ' };
 
-      const dog = data.dog || { name: 'แฟน (โฮ่ง)', status: 'เรียนอยู่ 📚', mood: '🥰', need: 'อยากคุย 💬' };
-      const girl = data.girl || { name: 'ฉัน (โบว์)', status: 'คิดถึงนะ 💜', mood: '🥰', need: 'อยากคุย 💬' };
+      document.getElementById('dogNameText').textContent = dog.name || 'Puppy 💚';
+      document.getElementById('girlNameText').textContent = girl.name || 'Mmm 💜';
+      document.getElementById('gpsDogName').textContent = dog.name || 'Puppy 💚';
+      document.getElementById('gpsGirlName').textContent = girl.name || 'Mmm 💜';
 
-      document.getElementById('dogNameText').textContent = dog.name;
-      document.getElementById('girlNameText').textContent = girl.name;
-      document.getElementById('gpsDogName').textContent = dog.name;
-      document.getElementById('gpsGirlName').textContent = girl.name;
+      document.getElementById('dogOnlineDot').classList.toggle('active', !!dog.online);
+      document.getElementById('girlOnlineDot').classList.toggle('active', !!girl.online);
 
-      document.getElementById('dogStatusBubble').textContent = dog.status || 'เรียนอยู่ 📚';
-      document.getElementById('girlStatusBubble').textContent = girl.status || 'คิดถึงนะ 💜';
+      document.getElementById('dogStatusBubble').textContent = dog.status || 'ยังไม่ตั้งสถานะ';
+      document.getElementById('girlStatusBubble').textContent = girl.status || 'ยังไม่ตั้งสถานะ';
 
       renderAvatar('dog', dog.photo);
       renderAvatar('girl', girl.photo);
 
+      // Highlight My Selected Status, Mood, Need
+      const me = myRole === 'girl' ? girl : dog;
+      document.querySelectorAll('.q-btn').forEach(b => b.classList.toggle('active', b.dataset.status === me.status));
+      document.querySelectorAll('.mood-btn').forEach(b => b.classList.toggle('selected', b.dataset.mood === me.mood));
+      document.querySelectorAll('.need-btn').forEach(b => b.classList.toggle('selected', b.dataset.need === me.need));
+
+      // Partner Mood Summary
       const partner = myRole === 'girl' ? dog : girl;
-      document.getElementById('partnerMoodSummary').textContent = `${partner.name}: ${partner.mood || '🥰'} ${partner.need || ''}`;
+      if (partner.mood || partner.need) {
+        document.getElementById('partnerMoodSummary').textContent = `${partner.name}: ${partner.mood || ''} ${partner.need || ''}`;
+      } else {
+        document.getElementById('partnerMoodSummary').textContent = `${partner.name}: รอเช็กอินวันนี้`;
+      }
 
-      // Dates
-      const startDateStr = data.meta?.startDate || '2025-10-08';
+      const startDateStr = data.meta?.startDate || '';
       renderCoupleDates(startDateStr);
-
-      // GPS
       renderGPS(dog.gps, girl.gps);
 
-      // Sticker Popup
-      if (data.latestSticker && data.latestSticker.id !== lastStickerId) {
-        if (lastStickerId !== '') {
+      // Sticker Toast (only show incoming stickers from partner, not initial load)
+      if (data.latestSticker) {
+        if (lastStickerId !== null && data.latestSticker.id !== lastStickerId && data.latestSticker.senderRole !== myRole) {
           showStickerToast(data.latestSticker.emoji, `${data.latestSticker.from}: ${data.latestSticker.text}`);
         }
         lastStickerId = data.latestSticker.id;
+      } else if (lastStickerId === null) {
+        lastStickerId = '';
       }
 
-      // Lists
       renderPlaces(data.places);
       renderSchedules(data.schedules);
       renderEvents(data.events, startDateStr);
       renderMemories(data.memories);
-    });
+    }
 
     function renderAvatar(who, photoData) {
       const img = document.getElementById(who + 'Img');
       const emoji = document.getElementById(who + 'Emoji');
-      if (photoData) {
+      if (photoData && photoData.startsWith('data:image/')) {
         img.src = photoData;
         img.style.display = 'block';
         emoji.style.display = 'none';
@@ -769,78 +918,110 @@
       }
     }
 
-    window.setQuickStatus = (text) => {
-      if (!myRole) return openModal('roleModal');
-      update(ref(db, `nearu_couple_room/${myRole}`), { status: text });
-    };
-
-    window.selectMood = (emoji) => {
-      if (!myRole) return openModal('roleModal');
-      document.querySelectorAll('.mood-btn').forEach(b => b.classList.toggle('selected', b.textContent === emoji));
-      update(ref(db, `nearu_couple_room/${myRole}`), { mood: emoji });
-    };
-
-    window.selectNeed = (needText) => {
-      if (!myRole) return openModal('roleModal');
-      document.querySelectorAll('.need-btn').forEach(b => b.classList.toggle('selected', b.textContent.includes(needText)));
-      update(ref(db, `nearu_couple_room/${myRole}`), { need: needText });
-    };
-
-    window.sendSticker = (emoji, text) => {
-      if (!myRole) return openModal('roleModal');
-      const senderName = myRole === 'girl' ? (cachedData.girl?.name || 'โบว์') : (cachedData.dog?.name || 'โฮ่ง');
-      set(ref(db, 'nearu_couple_room/latestSticker'), {
-        id: Date.now().toString(),
-        emoji,
-        text,
-        from: senderName
-      });
-    };
-
     function showStickerToast(emoji, text) {
       const t = document.getElementById('stickerToast');
       document.getElementById('toastEmoji').textContent = emoji;
       document.getElementById('toastText').textContent = text;
       t.classList.add('show');
-      setTimeout(() => t.classList.remove('show'), 2600);
+      setTimeout(() => t.classList.remove('show'), 2800);
     }
 
-    window.updateMyGPS = () => {
-      if (!myRole) return openModal('roleModal');
-      if (!navigator.geolocation) return alert('เบราว์เซอร์ไม่รองรับ GPS');
-      navigator.geolocation.getCurrentPosition((pos) => {
-        const now = new Date().toLocaleTimeString('th-TH', { hour: '2-digit', minute: '2-digit' });
-        update(ref(db, `nearu_couple_room/${myRole}/gps`), {
+    // Real-time Continuous GPS (watchPosition)
+    function formatTimeAgo(timestamp) {
+      if (!timestamp) return 'ไม่ทราบเวลา';
+      const sec = Math.max(0, Math.floor((Date.now() - timestamp) / 1000));
+      if (sec < 60) return 'เมื่อสักครู่';
+      const min = Math.floor(sec / 60);
+      if (min < 60) return `${min} นาทีที่แล้ว`;
+      const hr = Math.floor(min / 60);
+      if (hr < 24) return `${hr} ชม.ที่แล้ว`;
+      return `${Math.floor(hr / 24)} วันที่แล้ว`;
+    }
+
+    function updateGpsButtonsUI(isSharing) {
+      const btn1 = document.getElementById('toggleGpsBtn');
+      const btn2 = document.getElementById('toggleGpsBtn2');
+      const status = document.getElementById('gpsLiveStatus');
+      if (isSharing) {
+        btn1.textContent = 'หยุดแชร์พิกัด';
+        btn1.className = 'btn-mini btn-danger';
+        btn2.textContent = 'หยุดแชร์พิกัด';
+        btn2.className = 'btn-mini btn-danger';
+        status.textContent = '🟢 กำลังแชร์สด (Live)';
+        status.style.color = 'var(--green-dark)';
+      } else {
+        btn1.textContent = 'เริ่มแชร์พิกัด Live';
+        btn1.className = 'btn-mini btn-green';
+        btn2.textContent = 'เริ่มแชร์พิกัด Live';
+        btn2.className = 'btn-mini btn-green';
+        status.textContent = '● ปิดการแชร์อยู่';
+        status.style.color = 'var(--text-muted)';
+      }
+    }
+
+    function toggleLiveGPS() {
+      if (!myRole || !roomCode) return openModal('setupModal');
+      if (watchId !== null) {
+        navigator.geolocation.clearWatch(watchId);
+        watchId = null;
+        updateGpsButtonsUI(false);
+        safeWrite(() => update(ref(db, roomPath(myRole)), { gps: null }));
+        return;
+      }
+
+      if (!navigator.geolocation) return alert('เบราว์เซอร์นี้ไม่รองรับ GPS');
+      updateGpsButtonsUI(true);
+      lastGpsSent = 0;
+
+      watchId = navigator.geolocation.watchPosition((pos) => {
+        if (Date.now() - lastGpsSent < 15000) return;
+        lastGpsSent = Date.now();
+        safeWrite(() => update(ref(db, roomPath(`${myRole}/gps`)), {
           lat: pos.coords.latitude,
           lng: pos.coords.longitude,
-          time: now
-        });
+          at: serverTimestamp()
+        }));
       }, () => {
-        alert('กรุณากดอนุญาต (Allow) การเข้าถึงตำแหน่งใน Safari ก่อนนะครับ');
-      }, { enableHighAccuracy: true });
-    };
+        navigator.geolocation.clearWatch(watchId);
+        watchId = null;
+        updateGpsButtonsUI(false);
+        alert('กรุณากดอนุญาต (Allow) การเข้าถึงตำแหน่งใน Safari / เบราว์เซอร์ก่อนนะครับ');
+      }, { enableHighAccuracy: true, maximumAge: 10000 });
+    }
 
     function renderGPS(dogGps, girlGps) {
-      if (dogGps) {
-        document.getElementById('gpsDogLoc').textContent = `อัปเดต ${dogGps.time} น.`;
-        const link = document.getElementById('gpsDogMapLink');
-        link.href = `https://maps.google.com/?q=${dogGps.lat},${dogGps.lng}`;
-        link.style.display = 'inline-block';
+      const dogLink = document.getElementById('gpsDogMapLink');
+      const girlLink = document.getElementById('gpsGirlMapLink');
+
+      if (dogGps && typeof dogGps.lat === 'number') {
+        document.getElementById('gpsDogLoc').textContent = `อัปเดต ${formatTimeAgo(dogGps.at)}`;
+        dogLink.href = `https://maps.google.com/?q=${dogGps.lat},${dogGps.lng}`;
+        dogLink.style.display = 'inline-block';
+      } else {
+        document.getElementById('gpsDogLoc').textContent = 'ยังไม่เปิดแชร์พิกัด';
+        dogLink.style.display = 'none';
       }
-      if (girlGps) {
-        document.getElementById('gpsGirlLoc').textContent = `อัปเดต ${girlGps.time} น.`;
-        const link = document.getElementById('gpsGirlMapLink');
-        link.href = `https://maps.google.com/?q=${girlGps.lat},${girlGps.lng}`;
-        link.style.display = 'inline-block';
+
+      if (girlGps && typeof girlGps.lat === 'number') {
+        document.getElementById('gpsGirlLoc').textContent = `อัปเดต ${formatTimeAgo(girlGps.at)}`;
+        girlLink.href = `https://maps.google.com/?q=${girlGps.lat},${girlGps.lng}`;
+        girlLink.style.display = 'inline-block';
+      } else {
+        document.getElementById('gpsGirlLoc').textContent = 'ยังไม่เปิดแชร์พิกัด';
+        girlLink.style.display = 'none';
       }
-      if (dogGps && girlGps) {
+
+      if (dogGps && girlGps && typeof dogGps.lat === 'number' && typeof girlGps.lat === 'number') {
         const km = calcDistance(dogGps.lat, dogGps.lng, girlGps.lat, girlGps.lng);
         document.getElementById('distanceText').textContent = `ห่างกัน ${km.toFixed(2)} กม.`;
         document.getElementById('fullGpsInfo').innerHTML = `
-          <p>🐶 <b>พิกัดแฟน:</b> ${dogGps.lat.toFixed(5)}, ${dogGps.lng.toFixed(5)} (${dogGps.time}) <a href="https://maps.google.com/?q=${dogGps.lat},${dogGps.lng}" target="_blank">เปิดแผนที่</a></p>
-          <p>👩🏻‍🦰 <b>พิกัดฉัน:</b> ${girlGps.lat.toFixed(5)}, ${girlGps.lng.toFixed(5)} (${girlGps.time}) <a href="https://maps.google.com/?q=${girlGps.lat},${girlGps.lng}" target="_blank">เปิดแผนที่</a></p>
+          <p>🐶 <b>พิกัด Puppy 💚:</b> ${dogGps.lat.toFixed(5)}, ${dogGps.lng.toFixed(5)} (${formatTimeAgo(dogGps.at)}) <a href="https://maps.google.com/?q=${dogGps.lat},${dogGps.lng}" target="_blank" rel="noopener">เปิดแผนที่</a></p>
+          <p>👩🏻‍🦰 <b>พิกัด Mmm 💜:</b> ${girlGps.lat.toFixed(5)}, ${girlGps.lng.toFixed(5)} (${formatTimeAgo(girlGps.at)}) <a href="https://maps.google.com/?q=${girlGps.lat},${girlGps.lng}" target="_blank" rel="noopener">เปิดแผนที่</a></p>
           <p style="color:var(--green-dark); font-weight:700;">ระยะห่างระหว่างกัน: ${km.toFixed(2)} กิโลเมตร</p>
         `;
+      } else {
+        document.getElementById('distanceText').textContent = 'ระยะห่าง: รอพิกัดทั้งสองเครื่อง';
+        document.getElementById('fullGpsInfo').innerHTML = '<p style="color:var(--text-muted);">กดปุ่ม <b>เริ่มแชร์พิกัด Live</b> ทั้งสองเครื่องเพื่อดูพิกัดและระยะห่างแบบเรียลไทม์ 📍</p>';
       }
     }
 
@@ -852,164 +1033,408 @@
       return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1-a));
     }
 
-    window.openProfileEdit = (who) => {
-      editingTarget = who;
-      document.getElementById('profileModalTitle').textContent = who === 'dog' ? 'แก้ไขโปรไฟล์น้องหมา 🐶💚' : 'แก้ไขโปรไฟล์ผู้หญิง 👩🏻‍🦰💜';
-      document.getElementById('editNameInput').value = cachedData[who]?.name || (who === 'dog' ? 'แฟน (โฮ่ง)' : 'ฉัน (โบว์)');
-      document.getElementById('editPhotoInput').value = '';
-      openModal('profileModal');
-    };
-
-    window.saveProfileEdit = () => {
-      const newName = document.getElementById('editNameInput').value.trim();
-      const file = document.getElementById('editPhotoInput').files[0];
-      if (file) {
+    // Center-Square Crop Helper for Images
+    function compressSquareImage(file, size = 240, quality = 0.78) {
+      return new Promise((resolve) => {
         const reader = new FileReader();
         reader.onload = (e) => {
           const img = new Image();
           img.onload = () => {
             const canvas = document.createElement('canvas');
-            const size = 220;
-            canvas.width = size; canvas.height = size;
-            const ctx = canvas.getContext('2d');
-            ctx.drawImage(img, 0, 0, size, size);
-            const compressed = canvas.toDataURL('image/jpeg', 0.75);
-            update(ref(db, `nearu_couple_room/${editingTarget}`), { name: newName, photo: compressed });
-            closeModal('profileModal');
+            canvas.width = size;
+            canvas.height = size;
+            const minSide = Math.min(img.width, img.height);
+            const sx = (img.width - minSide) / 2;
+            const sy = (img.height - minSide) / 2;
+            canvas.getContext('2d').drawImage(img, sx, sy, minSide, minSide, 0, 0, size, size);
+            resolve(canvas.toDataURL('image/jpeg', quality));
           };
           img.src = e.target.result;
         };
         reader.readAsDataURL(file);
-      } else {
-        update(ref(db, `nearu_couple_room/${editingTarget}`), { name: newName });
-        closeModal('profileModal');
-      }
-    };
+      });
+    }
 
-    window.resetAvatarPhoto = () => {
-      update(ref(db, `nearu_couple_room/${editingTarget}`), { photo: null });
-      closeModal('profileModal');
-    };
+    function compressLandscapeImage(file, maxW = 540, quality = 0.72) {
+      return new Promise((resolve) => {
+        const reader = new FileReader();
+        reader.onload = (e) => {
+          const img = new Image();
+          img.onload = () => {
+            const ratio = Math.min(1, maxW / img.width);
+            const canvas = document.createElement('canvas');
+            canvas.width = Math.round(img.width * ratio);
+            canvas.height = Math.round(img.height * ratio);
+            canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height);
+            resolve(canvas.toDataURL('image/jpeg', quality));
+          };
+          img.src = e.target.result;
+        };
+        reader.readAsDataURL(file);
+      });
+    }
 
-    const defaultPlaces = [
-      { name: 'Little Paws Cafe 🐶', price: 350, tier: 'mid', map: 'https://maps.google.com/?q=Dog+Cafe' },
+    function openProfileEdit(who) {
+      editingTarget = who;
+      document.getElementById('profileModalTitle').textContent = who === 'dog' ? 'แก้ไขโปรไฟล์ Puppy 💚' : 'แก้ไขโปรไฟล์ Mmm 💜';
+      document.getElementById('editNameInput').value = cachedData[who]?.name || (who === 'dog' ? 'Puppy 💚' : 'Mmm 💜');
+      document.getElementById('editPhotoInput').value = '';
+      openModal('profileModal');
+    }
+
+    // Places by Budget
+    const suggestedStarterPlaces = [
+      { name: 'คาเฟ่น้องหมา & Pet Cafe 🐶', price: 350, tier: 'mid', map: 'https://maps.google.com/?q=Dog+Cafe' },
       { name: 'สวนสาธารณะ & ปิกนิก 🧺', price: 150, tier: 'low', map: 'https://maps.google.com/?q=Public+Park' }
     ];
 
-    window.filterBudget = (tier, btn) => {
-      currentBudgetFilter = tier;
-      document.querySelectorAll('.b-pill').forEach(p => p.classList.remove('active'));
-      btn.classList.add('active');
-      renderPlaces(cachedData.places);
-    };
-
     function renderPlaces(placesObj) {
-      const list = placesObj ? Object.values(placesObj) : defaultPlaces;
+      const entries = placesObj ? Object.entries(placesObj) : [];
+      const list = entries.length > 0 ? entries.map(([id, val]) => ({ id, ...val })) : suggestedStarterPlaces;
       const filtered = currentBudgetFilter === 'all' ? list : list.filter(p => p.tier === currentBudgetFilter);
+
       const html = filtered.map(p => `
         <div class="place-item">
           <div>
-            <h5>${p.name}</h5>
-            <p>งบประมาณ ${p.price}฿</p>
+            <h5>${escapeHtml(p.name)}</h5>
+            <p>งบประมาณ ${escapeHtml(p.price)}฿</p>
           </div>
-          <a href="${p.map || 'https://maps.google.com'}" target="_blank" class="btn-mini btn-purple" style="text-align:center; text-decoration:none;">ดูแผนที่ 📍</a>
+          <a href="${escapeHtml(safeUrl(p.map))}" target="_blank" rel="noopener" class="btn-mini btn-purple" style="text-align:center; text-decoration:none;">ดูแผนที่ 📍</a>
         </div>
       `).join('');
-      document.getElementById('homePlaceGrid').innerHTML = html || '<p style="font-size:11px;">ยังไม่มีสถานที่ในช่วงงบนี้</p>';
+      document.getElementById('homePlaceGrid').innerHTML = html || '<p style="font-size:11px; color:var(--text-muted);">ยังไม่มีสถานที่ในช่วงงบนี้</p>';
+
       document.getElementById('allPlaceList').innerHTML = list.map(p => `
         <div class="list-item">
-          <span><b>${p.name}</b> (งบ ${p.price}฿)</span>
-          <a href="${p.map || 'https://maps.google.com'}" target="_blank" class="btn-mini btn-green" style="text-decoration:none;">แผนที่ ↗</a>
+          <span><b>${escapeHtml(p.name)}</b> (งบ ${escapeHtml(p.price)}฿)</span>
+          <div style="display:flex; gap:4px; align-items:center;">
+            <a href="${escapeHtml(safeUrl(p.map))}" target="_blank" rel="noopener" class="btn-mini btn-green" style="text-decoration:none;">แผนที่ ↗</a>
+            ${p.id ? `<button type="button" class="del-btn" data-del-path="places/${escapeHtml(p.id)}">✕</button>` : ''}
+          </div>
         </div>
       `).join('');
     }
 
-    window.addPlace = () => {
-      const name = document.getElementById('placeName').value.trim();
-      const price = document.getElementById('placePrice').value || 200;
-      const tier = document.getElementById('placeTier').value;
-      const map = document.getElementById('placeMap').value.trim() || `https://maps.google.com/?q=${encodeURIComponent(name)}`;
-      if (!name) return;
-      push(ref(db, 'nearu_couple_room/places'), { name, price, tier, map });
-      closeModal('placeModal');
-    };
+    // Schedule Overlap & Free Time Finder
+    function timeToMins(t) {
+      if (!t || !t.includes(':')) return 0;
+      const [h, m] = t.split(':').map(Number);
+      return h * 60 + m;
+    }
+
+    function minsToTime(m) {
+      const hh = String(Math.floor(m / 60)).padStart(2, '0');
+      const mm = String(m % 60).padStart(2, '0');
+      return `${hh}:${mm}`;
+    }
+
+    function computeCommonFreeSlots(schedules) {
+      const dayNames = ['อาทิตย์', 'จันทร์', 'อังคาร', 'พุธ', 'พฤหัสบดี', 'ศุกร์', 'เสาร์'];
+      const dayStart = 8 * 60;  // 08:00
+      const dayEnd = 22 * 60;   // 22:00
+      const results = [];
+
+      [1, 2, 3, 4, 5, 6, 0].forEach(d => {
+        const busy = schedules
+          .filter(s => String(s.day) === String(d) && s.start && s.end)
+          .map(s => [timeToMins(s.start), timeToMins(s.end)])
+          .filter(([a, b]) => b > a)
+          .sort((a, b) => a[0] - b[0]);
+
+        if (busy.length === 0) return;
+
+        // Merge overlapping busy intervals
+        const merged = [];
+        for (const [s, e] of busy) {
+          if (!merged.length || s > merged[merged.length - 1][1]) {
+            merged.push([s, e]);
+          } else {
+            merged[merged.length - 1][1] = Math.max(merged[merged.length - 1][1], e);
+          }
+        }
+
+        // Find gaps >= 45 mins between 08:00 - 22:00
+        let cursor = dayStart;
+        const free = [];
+        for (const [s, e] of merged) {
+          if (s - cursor >= 45) free.push(`${minsToTime(cursor)}-${minsToTime(s)}`);
+          cursor = Math.max(cursor, e);
+        }
+        if (dayEnd - cursor >= 45) free.push(`${minsToTime(cursor)}-${minsToTime(dayEnd)}`);
+
+        if (free.length > 0) {
+          results.push({ dayName: dayNames[d], slots: free.join(', ') });
+        }
+      });
+      return results;
+    }
 
     function renderSchedules(obj) {
-      const list = obj ? Object.values(obj) : [{ who: 'dog', title: 'เรียนคณะวิศวะ', time: 'อังคาร 13:00 - 16:00' }];
-      document.getElementById('scheduleList').innerHTML = list.map(s => `
-        <div class="list-item" style="border-left:4px solid ${s.who==='girl'?'var(--purple-main)':'var(--green-main)'}">
-          <span>${s.who==='girl'?'👩🏻‍🦰':'🐶'} <b>${s.title}</b></span>
-          <span style="color:var(--text-muted);">${s.time}</span>
+      const dayNames = ['อาทิตย์', 'จันทร์', 'อังคาร', 'พุธ', 'พฤหัสบดี', 'ศุกร์', 'เสาร์'];
+      const entries = obj ? Object.entries(obj).map(([id, v]) => ({ id, ...v })) : [];
+
+      if (entries.length === 0) {
+        document.getElementById('homeFreeSlotSummary').textContent = 'เพิ่มตารางเพื่อหาเวลาว่าง';
+        document.getElementById('freeSlotResult').innerHTML = 'กดปุ่ม <b>+ เพิ่มตาราง</b> ของทั้งสองคน ระบบจะคำนวณช่วงเวลาที่ว่างตรงกันให้โทรคุยอัตโนมัติ 📞';
+        document.getElementById('scheduleList').innerHTML = '<p style="font-size:12px; color:var(--text-muted); text-align:center;">ยังไม่มีรายการตารางเรียนหรือวันสอบ</p>';
+        return;
+      }
+
+      const freeDays = computeCommonFreeSlots(entries);
+      if (freeDays.length > 0) {
+        document.getElementById('homeFreeSlotSummary').textContent = `✅ ว่างตรงกัน ${freeDays.length} วัน/สัปดาห์`;
+        document.getElementById('freeSlotResult').innerHTML = `
+          <div style="font-weight:700; color:var(--green-dark); margin-bottom:4px;">📞 ช่วงเวลาที่ทั้งสองคนว่างตรงกัน (โทรคุยได้):</div>
+          ${freeDays.map(f => `<div>• <b>วัน${f.dayName}:</b> ${f.slots} น.</div>`).join('')}
+        `;
+      } else {
+        document.getElementById('homeFreeSlotSummary').textContent = 'ตารางแน่นทั้งวัน';
+        document.getElementById('freeSlotResult').textContent = 'ยังไม่มีช่วงว่างตรงกันเกิน 45 นาทีในวันที่มีเรียน';
+      }
+
+      const sorted = entries.sort((a, b) => Number(a.day) - Number(b.day) || timeToMins(a.start) - timeToMins(b.start));
+      document.getElementById('scheduleList').innerHTML = sorted.map(s => `
+        <div class="list-item" style="border-left:4px solid ${s.who === 'girl' ? 'var(--purple-main)' : 'var(--green-main)'}">
+          <div>
+            <div>${s.who === 'girl' ? 'Mmm 💜' : 'Puppy 💚'} <b>${escapeHtml(s.title)}</b></div>
+            <div style="font-size:11px; color:var(--text-muted);">วัน${dayNames[Number(s.day)] || ''} • ${escapeHtml(s.start)} - ${escapeHtml(s.end)} น.</div>
+          </div>
+          <button type="button" class="del-btn" data-del-path="schedules/${escapeHtml(s.id)}">✕</button>
         </div>
       `).join('');
     }
 
-    window.addSchedule = () => {
-      const who = document.getElementById('schedWho').value;
-      const title = document.getElementById('schedTitle').value.trim();
-      const time = document.getElementById('schedTime').value.trim();
-      if (!title) return;
-      push(ref(db, 'nearu_couple_room/schedules'), { who, title, time });
-      closeModal('scheduleModal');
-    };
-
+    // Events with Countdown
     function renderEvents(obj, startDateStr) {
-      const stats = calculateCoupleStats(startDateStr);
-      const autoAnni = [{ title: `🎂 วันครบรอบปีที่ ${stats.nextAnniYearNumber} ของเรา`, date: stats.nextAnniFormatted }];
-      const userEvents = obj ? Object.values(obj) : [];
-      const all = [...autoAnni, ...userEvents];
-      document.getElementById('eventList').innerHTML = all.map(e => `
-        <div class="list-item"><span>❤️ <b>${e.title}</b></span><span>${e.date}</span></div>
+      const items = [];
+      if (startDateStr) {
+        const stats = calculateCoupleStats(startDateStr);
+        items.push({
+          title: `🎂 วันครบรอบปีที่ ${stats.nextAnniYearNumber} ของเรา`,
+          dateText: stats.nextAnniFormatted,
+          badge: stats.daysUntilAnni === 0 ? 'วันนี้!' : `อีก ${stats.daysUntilAnni} วัน`,
+          sortKey: stats.daysUntilAnni
+        });
+      }
+
+      if (obj) {
+        const now = new Date();
+        const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+        Object.entries(obj).forEach(([id, e]) => {
+          let badge = e.date || '';
+          let sortKey = 9999;
+          if (e.date) {
+            const target = new Date(e.date + 'T00:00:00');
+            const diff = Math.ceil((target - today) / (1000 * 60 * 60 * 24));
+            sortKey = diff;
+            badge = diff === 0 ? 'วันนี้!' : (diff > 0 ? `อีก ${diff} วัน` : `ผ่านมา ${Math.abs(diff)} วัน`);
+          }
+          items.push({ id, title: e.title, dateText: e.date || '', badge, sortKey });
+        });
+      }
+
+      if (items.length === 0) {
+        document.getElementById('eventList').innerHTML = '<p style="font-size:12px; color:var(--text-muted); text-align:center;">ยังไม่มีนัดสำคัญ กด + เพิ่มนัดเดตได้เลย</p>';
+        return;
+      }
+
+      items.sort((a, b) => a.sortKey - b.sortKey);
+      document.getElementById('eventList').innerHTML = items.map(e => `
+        <div class="list-item">
+          <div>
+            <div>❤️ <b>${escapeHtml(e.title)}</b></div>
+            <div style="font-size:10px; color:var(--text-muted);">${escapeHtml(e.dateText)}</div>
+          </div>
+          <div style="display:flex; align-items:center; gap:6px;">
+            <span class="anni-pill">${escapeHtml(e.badge)}</span>
+            ${e.id ? `<button type="button" class="del-btn" data-del-path="events/${escapeHtml(e.id)}">✕</button>` : ''}
+          </div>
+        </div>
       `).join('');
     }
 
-    window.addEvent = () => {
+    // Memories & Movies
+    function renderMemories(obj) {
+      const entries = obj ? Object.entries(obj).map(([id, v]) => ({ id, ...v })) : [];
+      if (entries.length === 0) {
+        document.getElementById('homeLastMemory').textContent = 'ยังไม่มีบันทึกความทรงจำ';
+        document.getElementById('memoryList').innerHTML = '<p style="font-size:12px; color:var(--text-muted); text-align:center;">ยังไม่มีบันทึก กด <b>+ เพิ่มบันทึก</b> เพื่อเก็บภาพและหนังที่ดูด้วยกัน 🎬</p>';
+        return;
+      }
+
+      const latest = entries[entries.length - 1];
+      document.getElementById('homeLastMemory').textContent = latest.title;
+
+      document.getElementById('memoryList').innerHTML = entries.slice().reverse().map(m => `
+        <div class="list-item" style="flex-direction:column; align-items:stretch; gap:4px;">
+          <div style="display:flex; justify-content:space-between; align-items:center;">
+            <span style="font-size:10px; color:var(--purple-main); font-weight:600;">${escapeHtml(m.type)}</span>
+            <button type="button" class="del-btn" data-del-path="memories/${escapeHtml(m.id)}">✕</button>
+          </div>
+          <b>${escapeHtml(m.title)}</b>
+          ${m.note ? `<span style="color:var(--text-muted);">${escapeHtml(m.note)}</span>` : ''}
+          ${m.photo && m.photo.startsWith('data:image/') ? `<img src="${m.photo}" class="mem-photo" alt="memory" />` : ''}
+        </div>
+      `).join('');
+    }
+
+    // Event Listeners
+    document.getElementById('genRoomBtn').addEventListener('click', generateRoomCode);
+    document.getElementById('chooseMmmBtn').addEventListener('click', () => {
+      connectToRoom(document.getElementById('roomCodeInput').value, 'girl');
+    });
+    document.getElementById('choosePuppyBtn').addEventListener('click', () => {
+      connectToRoom(document.getElementById('roomCodeInput').value, 'dog');
+    });
+
+    document.getElementById('headerDateBadge').addEventListener('click', () => switchTab('settings'));
+    document.getElementById('dogAvatarBtn').addEventListener('click', () => openProfileEdit('dog'));
+    document.getElementById('girlAvatarBtn').addEventListener('click', () => openProfileEdit('girl'));
+    document.getElementById('editDogSettingsBtn').addEventListener('click', () => openProfileEdit('dog'));
+    document.getElementById('editGirlSettingsBtn').addEventListener('click', () => openProfileEdit('girl'));
+    document.getElementById('toggleGpsBtn').addEventListener('click', toggleLiveGPS);
+    document.getElementById('toggleGpsBtn2').addEventListener('click', toggleLiveGPS);
+
+    // Delegated Delete Handler
+    document.body.addEventListener('click', (e) => {
+      const delBtn = e.target.closest('[data-del-path]');
+      if (delBtn && confirm('ต้องการลบรายการนี้ใช่ไหมครับ?')) {
+        safeWrite(() => remove(ref(db, roomPath(delBtn.dataset.delPath))));
+      }
+    });
+
+    document.querySelectorAll('.nav-item').forEach(btn => {
+      btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+    });
+    document.querySelectorAll('[data-goto]').forEach(btn => {
+      btn.addEventListener('click', () => switchTab(btn.dataset.goto));
+    });
+    document.querySelectorAll('[data-open-modal]').forEach(btn => {
+      btn.addEventListener('click', () => openModal(btn.dataset.openModal));
+    });
+    document.querySelectorAll('[data-close-modal]').forEach(btn => {
+      btn.addEventListener('click', () => closeModal(btn.dataset.closeModal));
+    });
+
+    document.querySelectorAll('.q-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        safeWrite(() => update(ref(db, roomPath(myRole)), { status: btn.dataset.status }));
+      });
+    });
+
+    document.querySelectorAll('.mood-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        safeWrite(() => update(ref(db, roomPath(myRole)), { mood: btn.dataset.mood }));
+      });
+    });
+
+    document.querySelectorAll('.need-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        safeWrite(() => update(ref(db, roomPath(myRole)), { need: btn.dataset.need }));
+      });
+    });
+
+    document.querySelectorAll('.sticker-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const senderName = myRole === 'girl' ? (cachedData.girl?.name || 'Mmm 💜') : (cachedData.dog?.name || 'Puppy 💚');
+        safeWrite(() => set(ref(db, roomPath('latestSticker')), {
+          id: Date.now().toString(),
+          senderRole: myRole,
+          emoji: btn.dataset.emoji,
+          text: btn.dataset.text,
+          from: senderName
+        }));
+      });
+    });
+
+    document.querySelectorAll('.b-pill').forEach(btn => {
+      btn.addEventListener('click', () => {
+        currentBudgetFilter = btn.dataset.tier;
+        document.querySelectorAll('.b-pill').forEach(p => p.classList.remove('active'));
+        btn.classList.add('active');
+        renderPlaces(cachedData.places);
+      });
+    });
+
+    document.getElementById('saveProfileBtn').addEventListener('click', async () => {
+      const newName = document.getElementById('editNameInput').value.trim();
+      const file = document.getElementById('editPhotoInput').files[0];
+      if (file) {
+        const compressed = await compressSquareImage(file, 240, 0.78);
+        safeWrite(() => update(ref(db, roomPath(editingTarget)), { name: newName, photo: compressed }));
+      } else {
+        safeWrite(() => update(ref(db, roomPath(editingTarget)), { name: newName }));
+      }
+      closeModal('profileModal');
+    });
+
+    document.getElementById('resetPhotoBtn').addEventListener('click', () => {
+      safeWrite(() => update(ref(db, roomPath(editingTarget)), { photo: null }));
+      closeModal('profileModal');
+    });
+
+    document.getElementById('savePlaceBtn').addEventListener('click', () => {
+      const name = document.getElementById('placeName').value.trim();
+      const price = Number(document.getElementById('placePrice').value) || 200;
+      const tier = document.getElementById('placeTier').value;
+      const rawMap = document.getElementById('placeMap').value.trim();
+      const map = safeUrl(rawMap, `https://maps.google.com/?q=${encodeURIComponent(name)}`);
+      if (!name) return alert('กรุณากรอกชื่อสถานที่ครับ');
+      safeWrite(() => push(ref(db, roomPath('places')), { name, price, tier, map }));
+      document.getElementById('placeName').value = '';
+      document.getElementById('placePrice').value = '';
+      document.getElementById('placeMap').value = '';
+      closeModal('placeModal');
+    });
+
+    document.getElementById('saveScheduleBtn').addEventListener('click', () => {
+      const who = document.getElementById('schedWho').value;
+      const day = document.getElementById('schedDay').value;
+      const title = document.getElementById('schedTitle').value.trim();
+      const start = document.getElementById('schedStart').value;
+      const end = document.getElementById('schedEnd').value;
+      if (!title) return alert('กรุณากรอกชื่อวิชาหรือกิจกรรมครับ');
+      if (timeToMins(end) <= timeToMins(start)) return alert('เวลาเลิกต้องมากกว่าเวลาเริ่มครับ');
+      safeWrite(() => push(ref(db, roomPath('schedules')), { who, day, title, start, end }));
+      document.getElementById('schedTitle').value = '';
+      closeModal('scheduleModal');
+    });
+
+    document.getElementById('saveEventBtn').addEventListener('click', () => {
       const title = document.getElementById('eventTitle').value.trim();
       const date = document.getElementById('eventDate').value;
-      if (!title) return;
-      push(ref(db, 'nearu_couple_room/events'), { title, date });
+      if (!title || !date) return alert('กรุณากรอกชื่อนัดหมายและวันที่ครับ');
+      safeWrite(() => push(ref(db, roomPath('events')), { title, date }));
+      document.getElementById('eventTitle').value = '';
       closeModal('eventModal');
-    };
+    });
 
-    function renderMemories(obj) {
-      const list = obj ? Object.values(obj) : [{ type: '🎬 หนังที่ดูด้วยกัน', title: 'Inside Out 2', note: 'ดูด้วยกันสนุกมาก 💜💚' }];
-      document.getElementById('homeLastMemory').textContent = `${list[list.length-1].title}`;
-      document.getElementById('memoryList').innerHTML = list.slice().reverse().map(m => `
-        <div class="list-item" style="flex-direction:column; align-items:flex-start; gap:3px;">
-          <span style="font-size:10px; color:var(--purple-main); font-weight:600;">${m.type}</span>
-          <b>${m.title}</b>
-          <span style="color:var(--text-muted);">${m.note || ''}</span>
-        </div>
-      `).join('');
-    }
-
-    window.addMemory = () => {
+    document.getElementById('saveMemoryBtn').addEventListener('click', async () => {
       const type = document.getElementById('memType').value;
       const title = document.getElementById('memTitle').value.trim();
       const note = document.getElementById('memNote').value.trim();
-      if (!title) return;
-      push(ref(db, 'nearu_couple_room/memories'), { type, title, note });
-      closeModal('memoryModal');
-    };
+      const file = document.getElementById('memPhotoInput').files[0];
+      if (!title) return alert('กรุณากรอกชื่อเรื่องหรือความทรงจำครับ');
 
-    window.saveStartDate = () => {
+      let photo = null;
+      if (file) {
+        photo = await compressLandscapeImage(file, 540, 0.72);
+      }
+      safeWrite(() => push(ref(db, roomPath('memories')), { type, title, note, photo }));
+      document.getElementById('memTitle').value = '';
+      document.getElementById('memNote').value = '';
+      document.getElementById('memPhotoInput').value = '';
+      closeModal('memoryModal');
+    });
+
+    document.getElementById('saveStartDateBtn').addEventListener('click', () => {
       const startDate = document.getElementById('startDateInput').value;
       if (!startDate) return alert('กรุณาเลือกวันที่เริ่มคบกันก่อนครับ');
-      set(ref(db, 'nearu_couple_room/meta'), { startDate });
       renderCoupleDates(startDate);
-      alert('บันทึกวันที่เริ่มคบกันเรียบร้อยแล้ว 💜💚');
-    };
-
-    window.switchTab = (tabName, btn) => {
-      document.querySelectorAll('.tab-page').forEach(p => p.classList.remove('active'));
-      document.getElementById('tab-' + tabName).classList.add('active');
-      if (btn) {
-        document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
-        btn.classList.add('active');
-      }
-    };
-    window.openModal = (id) => document.getElementById(id).classList.add('open');
-    window.closeModal = (id) => document.getElementById(id).classList.remove('open');
+      safeWrite(() => set(ref(db, roomPath('meta')), { startDate }).then(() => {
+        alert('บันทึกวันที่เริ่มคบกันเรียบร้อยแล้ว 💜💚');
+      }));
+    });
   </script>
 </body>
 </html>
