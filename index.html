@@ -8,6 +8,8 @@
   <meta name="apple-mobile-web-app-title" content="NearU" />
   <title>NearU 💜💚</title>
   <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <!-- Leaflet Interactive Map CSS -->
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
   <style>
     :root {
       --purple-main: #8b5cf6;
@@ -50,7 +52,7 @@
       border-bottom: 1px solid rgba(139,92,246,0.12);
       position: sticky;
       top: 0;
-      z-index: 20;
+      z-index: 30;
     }
     .brand { display: flex; align-items: center; gap: 10px; }
     .brand-icon {
@@ -161,14 +163,46 @@
     }
     .need-btn.selected { background: var(--purple-main); color: #fff; border-color: var(--purple-main); }
 
-    .gps-map-box {
-      background: linear-gradient(135deg, #e0f2fe 0%, #dcfce7 50%, #f3e8ff 100%);
-      border-radius: 14px; padding: 12px; border: 1px solid var(--green-border);
-      display: grid; grid-template-columns: 1fr 1fr; gap: 10px;
+    /* Interactive Map Styling */
+    .live-map-frame {
+      width: 100%;
+      height: 190px;
+      border-radius: 14px;
+      border: 1.5px solid var(--green-border);
+      overflow: hidden;
+      margin-bottom: 8px;
+      z-index: 1;
+    }
+    .live-map-large {
+      width: 100%;
+      height: 300px;
+      border-radius: 14px;
+      border: 1.5px solid var(--green-border);
+      overflow: hidden;
+      margin-bottom: 10px;
+      z-index: 1;
+    }
+    .custom-pin {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      font-size: 20px;
+      background: #fff;
+      box-shadow: 0 3px 10px rgba(0,0,0,0.28);
+    }
+    .pin-dog { border: 3px solid var(--green-main); }
+    .pin-girl { border: 3px solid var(--purple-main); }
+    .pin-place { border: 2px solid #f59e0b; width: 30px; height: 30px; font-size: 15px; }
+
+    .gps-info-grid {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 8px;
     }
     .gps-pin-card {
       background: rgba(255,255,255,0.92); border-radius: 12px; padding: 8px;
-      text-align: center; box-shadow: 0 2px 6px rgba(0,0,0,0.06);
+      text-align: center; border: 1px solid #e5e7eb;
     }
     .gps-pin-card h4 { margin: 2px 0; font-size: 12px; }
     .gps-pin-card p { margin: 0; font-size: 10px; color: var(--text-muted); }
@@ -214,7 +248,7 @@
       background: rgba(255,255,255,0.97); backdrop-filter: blur(10px);
       border-top: 1px solid #ede9fe;
       display: grid; grid-template-columns: repeat(5, 1fr);
-      padding: 8px 4px 18px; z-index: 30;
+      padding: 8px 4px 18px; z-index: 40;
     }
     .nav-item {
       background: none; border: none; display: flex; flex-direction: column;
@@ -349,24 +383,25 @@
         </div>
       </div>
 
-      <!-- GPS Live -->
+      <!-- GPS Live with Embedded Map -->
       <div class="card card-green">
         <div class="card-title">
           <span>พิกัดแฟนเรียลไทม์ 📍 GPS Live</span>
           <button type="button" class="btn-mini btn-green" id="toggleGpsBtn">เริ่มแชร์พิกัด Live</button>
         </div>
-        <div class="gps-map-box">
+        <!-- Real Interactive Mini Map -->
+        <div id="homeLiveMap" class="live-map-frame"></div>
+
+        <div class="gps-info-grid">
           <div class="gps-pin-card">
-            <div style="font-size:20px;">🐶💚</div>
-            <h4 id="gpsDogName">Puppy 💚</h4>
+            <h4 id="gpsDogName">🐶 Puppy 💚</h4>
             <p id="gpsDogLoc">ยังไม่เปิดแชร์พิกัด</p>
-            <a id="gpsDogMapLink" href="#" target="_blank" rel="noopener" style="font-size:10px; color:var(--green-dark); display:none;">เปิดแผนที่ ↗</a>
+            <a id="gpsDogMapLink" href="#" target="_blank" rel="noopener" style="font-size:10px; color:var(--green-dark); display:none;">นำทาง Google Maps ↗</a>
           </div>
           <div class="gps-pin-card">
-            <div style="font-size:20px;">👩🏻‍🦰💜</div>
-            <h4 id="gpsGirlName">Mmm 💜</h4>
+            <h4 id="gpsGirlName">👩🏻‍🦰 Mmm 💜</h4>
             <p id="gpsGirlLoc">ยังไม่เปิดแชร์พิกัด</p>
-            <a id="gpsGirlMapLink" href="#" target="_blank" rel="noopener" style="font-size:10px; color:var(--purple-dark); display:none;">เปิดแผนที่ ↗</a>
+            <a id="gpsGirlMapLink" href="#" target="_blank" rel="noopener" style="font-size:10px; color:var(--purple-dark); display:none;">นำทาง Google Maps ↗</a>
           </div>
         </div>
         <div class="gps-footer">
@@ -446,13 +481,18 @@
       </div>
     </div>
 
-    <!-- TAB 3: MAP -->
+    <!-- TAB 3: FULL MAP -->
     <div id="tab-map" class="tab-page">
       <div class="card card-green">
         <div class="card-title">
-          <span>แผนที่ GPS คู่รัก 📍</span>
-          <button type="button" class="btn-mini btn-green" id="toggleGpsBtn2">สลับแชร์พิกัด</button>
+          <span>แผนที่ GPS คู่รัก & ที่เที่ยว 📍</span>
+          <div style="display:flex; gap:5px;">
+            <button type="button" class="btn-mini btn-purple" id="recenterMapBtn">โฟกัสคู่เรา</button>
+            <button type="button" class="btn-mini btn-green" id="toggleGpsBtn2">แชร์พิกัด</button>
+          </div>
         </div>
+        <!-- Full Interactive Map -->
+        <div id="fullLiveMap" class="live-map-large"></div>
         <div id="fullGpsInfo" style="font-size:12px; line-height:1.6;"></div>
       </div>
       <div class="card">
@@ -525,10 +565,10 @@
     <div class="modal-card" style="text-align:center;">
       <h3 style="margin-top:0; color:var(--purple-dark);">ยินดีต้อนรับสู่ NearU 💜💚</h3>
       <p style="font-size:12px; color:var(--text-muted); margin-bottom:10px;">
-        ตั้งรหัสห้องลับของคู่คุณ (เช่น <b>LOVE-8829</b>) หรือกรอกรหัสเดียวกับที่แฟนสร้างไว้เพื่อเชื่อมต่อกัน
+        ตั้งรหัสห้องลับของคู่คุณ (เช่น <b>LOVE-2907</b>) หรือกรอกรหัสเดียวกับที่แฟนสร้างไว้เพื่อเชื่อมต่อกัน
       </p>
       <div style="display:flex; gap:6px; margin-bottom:12px;">
-        <input type="text" id="roomCodeInput" class="input-field" style="margin-bottom:0; text-transform:uppercase; font-weight:700; text-align:center;" placeholder="รหัสห้องลับ เช่น LOVE-8829" />
+        <input type="text" id="roomCodeInput" class="input-field" style="margin-bottom:0; text-transform:uppercase; font-weight:700; text-align:center;" placeholder="รหัสห้องลับ เช่น LOVE-2907" />
         <button type="button" class="btn-mini btn-green" id="genRoomBtn" style="white-space:nowrap;">สุ่มรหัสใหม่</button>
       </div>
       <p style="font-size:12px; color:var(--text-muted); margin-bottom:8px;">เครื่องนี้เป็นของใครเอ่ย?</p>
@@ -561,14 +601,14 @@
   <div id="placeModal" class="modal-bg">
     <div class="modal-card">
       <h3 style="margin-top:0;">เพิ่มที่เที่ยวตามงบ 🗺️</h3>
-      <input type="text" id="placeName" class="input-field" placeholder="ชื่อสถานที่ เช่น คาเฟ่น้องหมา" />
+      <input type="text" id="placeName" class="input-field" placeholder="ชื่อสถานที่ เช่น คาเฟ่น้องหมา สยาม" />
       <input type="number" id="placePrice" class="input-field" placeholder="งบประมาณ (บาท) เช่น 350" />
       <select id="placeTier" class="input-field">
         <option value="low">ประหยัด &lt;300฿</option>
         <option value="mid">กำลังดี 300-800฿</option>
         <option value="high">ชิลๆ 800-1500฿</option>
       </select>
-      <input type="text" id="placeMap" class="input-field" placeholder="ลิงก์ Google Maps (https://...)" />
+      <input type="text" id="placeMap" class="input-field" placeholder="ลิงก์ Google Maps (ถ้ามี จะดึงหมุดลงแผนที่ให้)" />
       <button type="button" class="btn-mini btn-green" style="width:100%; padding:10px;" id="savePlaceBtn">บันทึกสถานที่</button>
       <button type="button" class="btn-mini" style="width:100%; margin-top:6px; background:none;" data-close-modal="placeModal">ปิด</button>
     </div>
@@ -635,6 +675,9 @@
     </div>
   </div>
 
+  <!-- Leaflet JS -->
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+
   <!-- Firebase SDK -->
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
@@ -666,6 +709,107 @@
     let watchId = null;
     let lastGpsSent = 0;
 
+    // Interactive Maps State
+    let homeMap = null, fullMap = null;
+    let homeMarkers = { dog: null, girl: null, line: null };
+    let fullMarkers = { dog: null, girl: null, line: null, places: [] };
+
+    function initMaps() {
+      const defaultCenter = [13.7563, 100.5018]; // Bangkok default
+      homeMap = L.map('homeLiveMap', { zoomControl: false, attributionControl: false }).setView(defaultCenter, 13);
+      L.tileLayer('https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png', { maxZoom: 19 }).addTo(homeMap);
+
+      fullMap = L.map('fullLiveMap', { attributionControl: false }).setView(defaultCenter, 13);
+      L.tileLayer('https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png', { maxZoom: 19 }).addTo(fullMap);
+    }
+    initMaps();
+
+    function createEmojiIcon(emoji, cls) {
+      return L.divIcon({
+        className: '',
+        html: `<div class="custom-pin ${cls}">${emoji}</div>`,
+        iconSize: [38, 38],
+        iconAnchor: [19, 19],
+        popupAnchor: [0, -20]
+      });
+    }
+
+    function updateInteractiveMaps(dogGps, girlGps, placesObj) {
+      const hasDog = dogGps && typeof dogGps.lat === 'number';
+      const hasGirl = girlGps && typeof girlGps.lat === 'number';
+      const dogLatLng = hasDog ? [dogGps.lat, dogGps.lng] : null;
+      const girlLatLng = hasGirl ? [girlGps.lat, girlGps.lng] : null;
+
+      // Update Dog Marker
+      [ { map: homeMap, store: homeMarkers }, { map: fullMap, store: fullMarkers } ].forEach(({ map, store }) => {
+        if (dogLatLng) {
+          if (!store.dog) {
+            store.dog = L.marker(dogLatLng, { icon: createEmojiIcon('🐶', 'pin-dog') }).addTo(map);
+          } else {
+            store.dog.setLatLng(dogLatLng);
+          }
+          store.dog.bindPopup(`<b>${escapeHtml(cachedData.dog?.name || 'Puppy 💚')}</b><br>อัปเดต ${formatTimeAgo(dogGps.at)}`);
+        } else if (store.dog) {
+          map.removeLayer(store.dog);
+          store.dog = null;
+        }
+
+        // Update Girl Marker
+        if (girlLatLng) {
+          if (!store.girl) {
+            store.girl = L.marker(girlLatLng, { icon: createEmojiIcon('👩🏻‍🦰', 'pin-girl') }).addTo(map);
+          } else {
+            store.girl.setLatLng(girlLatLng);
+          }
+          store.girl.bindPopup(`<b>${escapeHtml(cachedData.girl?.name || 'Mmm 💜')}</b><br>อัปเดต ${formatTimeAgo(girlGps.at)}`);
+        } else if (store.girl) {
+          map.removeLayer(store.girl);
+          store.girl = null;
+        }
+
+        // Dashed Line between couple
+        if (dogLatLng && girlLatLng) {
+          if (!store.line) {
+            store.line = L.polyline([dogLatLng, girlLatLng], { color: '#8b5cf6', weight: 3, dashArray: '6, 8' }).addTo(map);
+          } else {
+            store.line.setLatLngs([dogLatLng, girlLatLng]);
+          }
+        } else if (store.line) {
+          map.removeLayer(store.line);
+          store.line = null;
+        }
+      });
+
+      // Place Markers on Full Map
+      fullMarkers.places.forEach(m => fullMap.removeLayer(m));
+      fullMarkers.places = [];
+      if (placesObj) {
+        Object.values(placesObj).forEach(p => {
+          if (typeof p.lat === 'number' && typeof p.lng === 'number') {
+            const m = L.marker([p.lat, p.lng], { icon: createEmojiIcon('📍', 'pin-place') })
+              .addTo(fullMap)
+              .bindPopup(`<b>${escapeHtml(p.name)}</b><br>งบ ${escapeHtml(p.price)}฿`);
+            fullMarkers.places.push(m);
+          }
+        });
+      }
+
+      fitMapsToCouple(dogLatLng, girlLatLng);
+    }
+
+    function fitMapsToCouple(dogLatLng, girlLatLng) {
+      [homeMap, fullMap].forEach(map => {
+        if (!map) return;
+        if (dogLatLng && girlLatLng) {
+          map.fitBounds(L.latLngBounds([dogLatLng, girlLatLng]), { padding: [45, 45], maxZoom: 16 });
+        } else if (dogLatLng) {
+          map.setView(dogLatLng, 15);
+        } else if (girlLatLng) {
+          map.setView(girlLatLng, 15);
+        }
+      });
+    }
+
     // Security Helpers
     function escapeHtml(str) {
       if (str === null || str === undefined) return '';
@@ -681,6 +825,13 @@
       if (!url) return fallback;
       const trimmed = String(url).trim();
       return /^https?:\/\//i.test(trimmed) ? trimmed : fallback;
+    }
+
+    function extractCoordsFromUrl(url) {
+      if (!url) return null;
+      const match = url.match(/[@?=](-?\d+\.\d+),\s*(-?\d+\.\d+)/);
+      if (match) return { lat: parseFloat(match[1]), lng: parseFloat(match[2]) };
+      return null;
     }
 
     function roomPath(sub = '') {
@@ -704,6 +855,16 @@
       document.querySelectorAll('.nav-item').forEach(n => {
         n.classList.toggle('active', n.dataset.tab === tabName);
       });
+      // Fix Leaflet map rendering when switching from hidden tab
+      setTimeout(() => {
+        if (tabName === 'home' && homeMap) homeMap.invalidateSize();
+        if (tabName === 'map' && fullMap) {
+          fullMap.invalidateSize();
+          const d = cachedData.dog?.gps;
+          const g = cachedData.girl?.gps;
+          fitMapsToCouple(d ? [d.lat, d.lng] : null, g ? [g.lat, g.lng] : null);
+        }
+      }, 120);
     }
 
     function generateRoomCode() {
@@ -730,10 +891,8 @@
       localStorage.setItem('nearu_room_code', roomCode);
       localStorage.setItem('nearu_role', myRole);
 
-      // Register member UID to pass Security Rules
       await set(ref(db, roomPath(`members/${currentUser.uid}`)), true);
 
-      // Setup presence (online/offline)
       const onlineRef = ref(db, roomPath(`${myRole}/online`));
       await set(onlineRef, true);
       onDisconnect(onlineRef).set(false);
@@ -755,7 +914,6 @@
       document.getElementById('displayRoomCode').textContent = roomCode;
     }
 
-    // Boot Auth & Room Connection
     signInAnonymously(auth).then(async (cred) => {
       currentUser = cred.user;
       if (roomCode && myRole) {
@@ -770,7 +928,6 @@
       openModal('setupModal');
     });
 
-    // Date & Anniversary Calculator
     function calculateCoupleStats(startDateStr) {
       const start = new Date(startDateStr + 'T00:00:00');
       const now = new Date();
@@ -859,8 +1016,8 @@
 
       document.getElementById('dogNameText').textContent = dog.name || 'Puppy 💚';
       document.getElementById('girlNameText').textContent = girl.name || 'Mmm 💜';
-      document.getElementById('gpsDogName').textContent = dog.name || 'Puppy 💚';
-      document.getElementById('gpsGirlName').textContent = girl.name || 'Mmm 💜';
+      document.getElementById('gpsDogName').textContent = `🐶 ${dog.name || 'Puppy 💚'}`;
+      document.getElementById('gpsGirlName').textContent = `👩🏻‍🦰 ${girl.name || 'Mmm 💜'}`;
 
       document.getElementById('dogOnlineDot').classList.toggle('active', !!dog.online);
       document.getElementById('girlOnlineDot').classList.toggle('active', !!girl.online);
@@ -871,13 +1028,11 @@
       renderAvatar('dog', dog.photo);
       renderAvatar('girl', girl.photo);
 
-      // Highlight My Selected Status, Mood, Need
       const me = myRole === 'girl' ? girl : dog;
       document.querySelectorAll('.q-btn').forEach(b => b.classList.toggle('active', b.dataset.status === me.status));
       document.querySelectorAll('.mood-btn').forEach(b => b.classList.toggle('selected', b.dataset.mood === me.mood));
       document.querySelectorAll('.need-btn').forEach(b => b.classList.toggle('selected', b.dataset.need === me.need));
 
-      // Partner Mood Summary
       const partner = myRole === 'girl' ? dog : girl;
       if (partner.mood || partner.need) {
         document.getElementById('partnerMoodSummary').textContent = `${partner.name}: ${partner.mood || ''} ${partner.need || ''}`;
@@ -888,8 +1043,8 @@
       const startDateStr = data.meta?.startDate || '';
       renderCoupleDates(startDateStr);
       renderGPS(dog.gps, girl.gps);
+      updateInteractiveMaps(dog.gps, girl.gps, data.places);
 
-      // Sticker Toast (only show incoming stickers from partner, not initial load)
       if (data.latestSticker) {
         if (lastStickerId !== null && data.latestSticker.id !== lastStickerId && data.latestSticker.senderRole !== myRole) {
           showStickerToast(data.latestSticker.emoji, `${data.latestSticker.from}: ${data.latestSticker.text}`);
@@ -926,7 +1081,6 @@
       setTimeout(() => t.classList.remove('show'), 2800);
     }
 
-    // Real-time Continuous GPS (watchPosition)
     function formatTimeAgo(timestamp) {
       if (!timestamp) return 'ไม่ทราบเวลา';
       const sec = Math.max(0, Math.floor((Date.now() - timestamp) / 1000));
@@ -945,14 +1099,14 @@
       if (isSharing) {
         btn1.textContent = 'หยุดแชร์พิกัด';
         btn1.className = 'btn-mini btn-danger';
-        btn2.textContent = 'หยุดแชร์พิกัด';
+        btn2.textContent = 'หยุดแชร์';
         btn2.className = 'btn-mini btn-danger';
         status.textContent = '🟢 กำลังแชร์สด (Live)';
         status.style.color = 'var(--green-dark)';
       } else {
         btn1.textContent = 'เริ่มแชร์พิกัด Live';
         btn1.className = 'btn-mini btn-green';
-        btn2.textContent = 'เริ่มแชร์พิกัด Live';
+        btn2.textContent = 'แชร์พิกัด';
         btn2.className = 'btn-mini btn-green';
         status.textContent = '● ปิดการแชร์อยู่';
         status.style.color = 'var(--text-muted)';
@@ -1015,13 +1169,13 @@
         const km = calcDistance(dogGps.lat, dogGps.lng, girlGps.lat, girlGps.lng);
         document.getElementById('distanceText').textContent = `ห่างกัน ${km.toFixed(2)} กม.`;
         document.getElementById('fullGpsInfo').innerHTML = `
-          <p>🐶 <b>พิกัด Puppy 💚:</b> ${dogGps.lat.toFixed(5)}, ${dogGps.lng.toFixed(5)} (${formatTimeAgo(dogGps.at)}) <a href="https://maps.google.com/?q=${dogGps.lat},${dogGps.lng}" target="_blank" rel="noopener">เปิดแผนที่</a></p>
-          <p>👩🏻‍🦰 <b>พิกัด Mmm 💜:</b> ${girlGps.lat.toFixed(5)}, ${girlGps.lng.toFixed(5)} (${formatTimeAgo(girlGps.at)}) <a href="https://maps.google.com/?q=${girlGps.lat},${girlGps.lng}" target="_blank" rel="noopener">เปิดแผนที่</a></p>
+          <p>🐶 <b>พิกัด Puppy 💚:</b> อัปเดต ${formatTimeAgo(dogGps.at)} • <a href="https://maps.google.com/?q=${dogGps.lat},${dogGps.lng}" target="_blank" rel="noopener">นำทาง Google Maps ↗</a></p>
+          <p>👩🏻‍🦰 <b>พิกัด Mmm 💜:</b> อัปเดต ${formatTimeAgo(girlGps.at)} • <a href="https://maps.google.com/?q=${girlGps.lat},${girlGps.lng}" target="_blank" rel="noopener">นำทาง Google Maps ↗</a></p>
           <p style="color:var(--green-dark); font-weight:700;">ระยะห่างระหว่างกัน: ${km.toFixed(2)} กิโลเมตร</p>
         `;
       } else {
         document.getElementById('distanceText').textContent = 'ระยะห่าง: รอพิกัดทั้งสองเครื่อง';
-        document.getElementById('fullGpsInfo').innerHTML = '<p style="color:var(--text-muted);">กดปุ่ม <b>เริ่มแชร์พิกัด Live</b> ทั้งสองเครื่องเพื่อดูพิกัดและระยะห่างแบบเรียลไทม์ 📍</p>';
+        document.getElementById('fullGpsInfo').innerHTML = '<p style="color:var(--text-muted);">กดปุ่ม <b>แชร์พิกัด</b> ทั้งสองเครื่องเพื่อดูหมุดของทั้งคู่บนแผนที่ด้านบน 📍</p>';
       }
     }
 
@@ -1033,7 +1187,6 @@
       return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1-a));
     }
 
-    // Center-Square Crop Helper for Images
     function compressSquareImage(file, size = 240, quality = 0.78) {
       return new Promise((resolve) => {
         const reader = new FileReader();
@@ -1082,10 +1235,9 @@
       openModal('profileModal');
     }
 
-    // Places by Budget
     const suggestedStarterPlaces = [
-      { name: 'คาเฟ่น้องหมา & Pet Cafe 🐶', price: 350, tier: 'mid', map: 'https://maps.google.com/?q=Dog+Cafe' },
-      { name: 'สวนสาธารณะ & ปิกนิก 🧺', price: 150, tier: 'low', map: 'https://maps.google.com/?q=Public+Park' }
+      { name: 'คาเฟ่น้องหมา & Pet Cafe 🐶', price: 350, tier: 'mid', map: 'https://maps.google.com/?q=Dog+Cafe+Bangkok' },
+      { name: 'สวนสาธารณะ & ปิกนิก 🧺', price: 150, tier: 'low', map: 'https://maps.google.com/?q=Lumphini+Park' }
     ];
 
     function renderPlaces(placesObj) {
@@ -1115,7 +1267,6 @@
       `).join('');
     }
 
-    // Schedule Overlap & Free Time Finder
     function timeToMins(t) {
       if (!t || !t.includes(':')) return 0;
       const [h, m] = t.split(':').map(Number);
@@ -1130,8 +1281,8 @@
 
     function computeCommonFreeSlots(schedules) {
       const dayNames = ['อาทิตย์', 'จันทร์', 'อังคาร', 'พุธ', 'พฤหัสบดี', 'ศุกร์', 'เสาร์'];
-      const dayStart = 8 * 60;  // 08:00
-      const dayEnd = 22 * 60;   // 22:00
+      const dayStart = 8 * 60;
+      const dayEnd = 22 * 60;
       const results = [];
 
       [1, 2, 3, 4, 5, 6, 0].forEach(d => {
@@ -1143,7 +1294,6 @@
 
         if (busy.length === 0) return;
 
-        // Merge overlapping busy intervals
         const merged = [];
         for (const [s, e] of busy) {
           if (!merged.length || s > merged[merged.length - 1][1]) {
@@ -1153,7 +1303,6 @@
           }
         }
 
-        // Find gaps >= 45 mins between 08:00 - 22:00
         let cursor = dayStart;
         const free = [];
         for (const [s, e] of merged) {
@@ -1204,7 +1353,6 @@
       `).join('');
     }
 
-    // Events with Countdown
     function renderEvents(obj, startDateStr) {
       const items = [];
       if (startDateStr) {
@@ -1253,7 +1401,6 @@
       `).join('');
     }
 
-    // Memories & Movies
     function renderMemories(obj) {
       const entries = obj ? Object.entries(obj).map(([id, v]) => ({ id, ...v })) : [];
       if (entries.length === 0) {
@@ -1294,8 +1441,12 @@
     document.getElementById('editGirlSettingsBtn').addEventListener('click', () => openProfileEdit('girl'));
     document.getElementById('toggleGpsBtn').addEventListener('click', toggleLiveGPS);
     document.getElementById('toggleGpsBtn2').addEventListener('click', toggleLiveGPS);
+    document.getElementById('recenterMapBtn').addEventListener('click', () => {
+      const d = cachedData.dog?.gps;
+      const g = cachedData.girl?.gps;
+      fitMapsToCouple(d ? [d.lat, d.lng] : null, g ? [g.lat, g.lng] : null);
+    });
 
-    // Delegated Delete Handler
     document.body.addEventListener('click', (e) => {
       const delBtn = e.target.closest('[data-del-path]');
       if (delBtn && confirm('ต้องการลบรายการนี้ใช่ไหมครับ?')) {
@@ -1379,8 +1530,14 @@
       const tier = document.getElementById('placeTier').value;
       const rawMap = document.getElementById('placeMap').value.trim();
       const map = safeUrl(rawMap, `https://maps.google.com/?q=${encodeURIComponent(name)}`);
+      const coords = extractCoordsFromUrl(rawMap);
       if (!name) return alert('กรุณากรอกชื่อสถานที่ครับ');
-      safeWrite(() => push(ref(db, roomPath('places')), { name, price, tier, map }));
+      const payload = { name, price, tier, map };
+      if (coords) {
+        payload.lat = coords.lat;
+        payload.lng = coords.lng;
+      }
+      safeWrite(() => push(ref(db, roomPath('places')), payload));
       document.getElementById('placeName').value = '';
       document.getElementById('placePrice').value = '';
       document.getElementById('placeMap').value = '';
