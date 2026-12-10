@@ -717,10 +717,10 @@
     function initMaps() {
       const defaultCenter = [13.7563, 100.5018]; // Bangkok default
       homeMap = L.map('homeLiveMap', { zoomControl: false, attributionControl: false }).setView(defaultCenter, 13);
-      L.tileLayer('https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png', { maxZoom: 19 }).addTo(homeMap);
+      L.tileLayer('[https://tile.openstreetmap.org/](https://tile.openstreetmap.org/){z}/{x}/{y}.png', { maxZoom: 19 }).addTo(homeMap);
 
       fullMap = L.map('fullLiveMap', { attributionControl: false }).setView(defaultCenter, 13);
-      L.tileLayer('https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png', { maxZoom: 19 }).addTo(fullMap);
+      L.tileLayer('[https://tile.openstreetmap.org/](https://tile.openstreetmap.org/){z}/{x}/{y}.png', { maxZoom: 19 }).addTo(fullMap);
     }
     initMaps();
 
