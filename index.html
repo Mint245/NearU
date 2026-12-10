@@ -197,6 +197,21 @@
     .pin-girl { border: 3px solid var(--purple-main); }
     .pin-place { border: 2px solid #f59e0b; width: 30px; height: 30px; font-size: 15px; }
 
+    /* Distance Badge on Map */
+    .distance-tooltip {
+      background: rgba(255, 255, 255, 0.96) !important;
+      border: 2px solid var(--purple-main) !important;
+      border-radius: 99px !important;
+      padding: 3px 10px !important;
+      font-family: 'Prompt', sans-serif !important;
+      font-size: 11px !important;
+      font-weight: 700 !important;
+      color: var(--purple-dark) !important;
+      box-shadow: 0 3px 10px rgba(139, 92, 246, 0.25) !important;
+      white-space: nowrap;
+    }
+    .distance-tooltip::before { display: none !important; }
+
     .gps-info-grid {
       display: grid; grid-template-columns: 1fr 1fr; gap: 8px;
     }
@@ -405,7 +420,7 @@
           </div>
         </div>
         <div class="gps-footer">
-          <span id="distanceText">ระยะห่าง: รอพิกัดทั้งสองเครื่อง</span>
+          <span id="distanceText" style="font-weight:600; color:var(--purple-dark);">ระยะห่าง: รอพิกัดทั้งสองเครื่อง</span>
           <span id="gpsLiveStatus">● ปิดการแชร์อยู่</span>
         </div>
       </div>
@@ -709,18 +724,20 @@
     let watchId = null;
     let lastGpsSent = 0;
 
-    // Interactive Maps State
+    // Interactive Maps State (Esri World Street Map - No API Key Needed)
     let homeMap = null, fullMap = null;
     let homeMarkers = { dog: null, girl: null, line: null };
     let fullMarkers = { dog: null, girl: null, line: null, places: [] };
 
     function initMaps() {
-      const defaultCenter = [13.7563, 100.5018]; // Bangkok default
+      const defaultCenter = [13.7563, 100.5018];
+      const mapUrl = 'https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}';
+
       homeMap = L.map('homeLiveMap', { zoomControl: false, attributionControl: false }).setView(defaultCenter, 13);
-      L.tileLayer('[https://tile.openstreetmap.org/](https://tile.openstreetmap.org/){z}/{x}/{y}.png', { maxZoom: 19 }).addTo(homeMap);
+      L.tileLayer(mapUrl, { maxZoom: 18 }).addTo(homeMap);
 
       fullMap = L.map('fullLiveMap', { attributionControl: false }).setView(defaultCenter, 13);
-      L.tileLayer('[https://tile.openstreetmap.org/](https://tile.openstreetmap.org/){z}/{x}/{y}.png', { maxZoom: 19 }).addTo(fullMap);
+      L.tileLayer(mapUrl, { maxZoom: 18 }).addTo(fullMap);
     }
     initMaps();
 
@@ -740,7 +757,6 @@
       const dogLatLng = hasDog ? [dogGps.lat, dogGps.lng] : null;
       const girlLatLng = hasGirl ? [girlGps.lat, girlGps.lng] : null;
 
-      // Update Dog Marker
       [ { map: homeMap, store: homeMarkers }, { map: fullMap, store: fullMarkers } ].forEach(({ map, store }) => {
         if (dogLatLng) {
           if (!store.dog) {
@@ -754,7 +770,6 @@
           store.dog = null;
         }
 
-        // Update Girl Marker
         if (girlLatLng) {
           if (!store.girl) {
             store.girl = L.marker(girlLatLng, { icon: createEmojiIcon('👩🏻‍🦰', 'pin-girl') }).addTo(map);
@@ -767,13 +782,21 @@
           store.girl = null;
         }
 
-        // Dashed Line between couple
+        // Dashed Line & Live Distance Label between couple
         if (dogLatLng && girlLatLng) {
+          const km = calcDistance(dogGps.lat, dogGps.lng, girlGps.lat, girlGps.lng);
+          const distLabel = km < 1 ? `${Math.round(km * 1000)} ม.` : `${km.toFixed(2)} กม.`;
           if (!store.line) {
             store.line = L.polyline([dogLatLng, girlLatLng], { color: '#8b5cf6', weight: 3, dashArray: '6, 8' }).addTo(map);
           } else {
             store.line.setLatLngs([dogLatLng, girlLatLng]);
           }
+          store.line.unbindTooltip();
+          store.line.bindTooltip(`💕 ห่างกัน ${distLabel}`, {
+            permanent: true,
+            direction: 'center',
+            className: 'distance-tooltip'
+          }).openTooltip();
         } else if (store.line) {
           map.removeLayer(store.line);
           store.line = null;
@@ -801,7 +824,7 @@
       [homeMap, fullMap].forEach(map => {
         if (!map) return;
         if (dogLatLng && girlLatLng) {
-          map.fitBounds(L.latLngBounds([dogLatLng, girlLatLng]), { padding: [45, 45], maxZoom: 16 });
+          map.fitBounds(L.latLngBounds([dogLatLng, girlLatLng]), { padding: [50, 50], maxZoom: 16 });
         } else if (dogLatLng) {
           map.setView(dogLatLng, 15);
         } else if (girlLatLng) {
@@ -855,7 +878,6 @@
       document.querySelectorAll('.nav-item').forEach(n => {
         n.classList.toggle('active', n.dataset.tab === tabName);
       });
-      // Fix Leaflet map rendering when switching from hidden tab
       setTimeout(() => {
         if (tabName === 'home' && homeMap) homeMap.invalidateSize();
         if (tabName === 'map' && fullMap) {
@@ -1167,15 +1189,21 @@
 
       if (dogGps && girlGps && typeof dogGps.lat === 'number' && typeof girlGps.lat === 'number') {
         const km = calcDistance(dogGps.lat, dogGps.lng, girlGps.lat, girlGps.lng);
-        document.getElementById('distanceText').textContent = `ห่างกัน ${km.toFixed(2)} กม.`;
+        const distText = km < 1 ? `${Math.round(km * 1000)} เมตร` : `${km.toFixed(2)} กม.`;
+        const driveMins = Math.max(1, Math.round((km / 35) * 60));
+
+        document.getElementById('distanceText').textContent = `💕 ห่างกัน ${distText} (~${driveMins} นาที)`;
         document.getElementById('fullGpsInfo').innerHTML = `
-          <p>🐶 <b>พิกัด Puppy 💚:</b> อัปเดต ${formatTimeAgo(dogGps.at)} • <a href="https://maps.google.com/?q=${dogGps.lat},${dogGps.lng}" target="_blank" rel="noopener">นำทาง Google Maps ↗</a></p>
-          <p>👩🏻‍🦰 <b>พิกัด Mmm 💜:</b> อัปเดต ${formatTimeAgo(girlGps.at)} • <a href="https://maps.google.com/?q=${girlGps.lat},${girlGps.lng}" target="_blank" rel="noopener">นำทาง Google Maps ↗</a></p>
-          <p style="color:var(--green-dark); font-weight:700;">ระยะห่างระหว่างกัน: ${km.toFixed(2)} กิโลเมตร</p>
+          <div style="background:#f3e8ff; border:1px solid #d8b4fe; border-radius:12px; padding:10px; margin-bottom:8px; text-align:center;">
+            <div style="font-size:15px; font-weight:700; color:#5b21b6;">💕 ระยะห่างระหว่างเรา: ${distText}</div>
+            <div style="font-size:11px; color:#6b7280;">เดินทางหากันประมาณ ${driveMins} นาที</div>
+          </div>
+          <p style="margin:4px 0;">🐶 <b>Puppy 💚:</b> อัปเดต ${formatTimeAgo(dogGps.at)} • <a href="https://maps.google.com/?q=${dogGps.lat},${dogGps.lng}" target="_blank" rel="noopener">นำทาง Google Maps ↗</a></p>
+          <p style="margin:4px 0;">👩🏻‍🦰 <b>Mmm 💜:</b> อัปเดต ${formatTimeAgo(girlGps.at)} • <a href="https://maps.google.com/?q=${girlGps.lat},${girlGps.lng}" target="_blank" rel="noopener">นำทาง Google Maps ↗</a></p>
         `;
       } else {
         document.getElementById('distanceText').textContent = 'ระยะห่าง: รอพิกัดทั้งสองเครื่อง';
-        document.getElementById('fullGpsInfo').innerHTML = '<p style="color:var(--text-muted);">กดปุ่ม <b>แชร์พิกัด</b> ทั้งสองเครื่องเพื่อดูหมุดของทั้งคู่บนแผนที่ด้านบน 📍</p>';
+        document.getElementById('fullGpsInfo').innerHTML = '<p style="color:var(--text-muted);">กดปุ่ม <b>แชร์พิกัด</b> ทั้งสองเครื่องเพื่อดูหมุดของทั้งคู่และคำนวณระยะห่างบนแผนที่ 📍</p>';
       }
     }
 
