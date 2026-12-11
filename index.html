@@ -1623,130 +1623,142 @@
         alert('บันทึกวันที่เริ่มคบกันเรียบร้อยแล้ว 💜💚');
       }));
     });
-    // === ฟีเจอร์แนะนำหนัง & ซีรีส์ (Watchlist) ===
-(function initWatchlistFeature() {
-  const style = document.createElement('style');
-  style.textContent = `
-    #watchlistCard { background: #fff; border: 1.5px solid var(--purple-border); border-radius: 20px; padding: 16px; margin: 14px 0; box-shadow: 0 4px 12px rgba(139,92,246,0.08); }
-    .wl-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
-    .wl-title { font-weight: 700; font-size: 16px; color: var(--purple-dark); display: flex; align-items: center; gap: 6px; }
-    .wl-add-btn { background: linear-gradient(135deg, var(--purple-main), var(--green-main)); color: #fff; border: none; border-radius: 12px; padding: 6px 12px; font-size: 13px; font-weight: 600; cursor: pointer; }
-    .wl-item { background: var(--purple-soft); border: 1px solid var(--purple-border); border-radius: 14px; padding: 12px; margin-bottom: 10px; transition: 0.2s; }
-    .wl-item.watched { background: var(--green-soft); border-color: var(--green-border); opacity: 0.85; }
-    .wl-item-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
-    .wl-movie-name { font-weight: 700; font-size: 15px; color: var(--text-main); }
-    .wl-badge { font-size: 11px; padding: 2px 8px; border-radius: 99px; background: #fff; color: var(--purple-dark); font-weight: 600; border: 1px solid var(--purple-border); white-space: nowrap; }
-    .wl-note { font-size: 13px; color: var(--text-muted); margin: 6px 0; line-height: 1.4; }
-    .wl-actions { display: flex; gap: 6px; margin-top: 8px; flex-wrap: wrap; }
-    .wl-btn-sm { font-size: 12px; padding: 4px 10px; border-radius: 8px; border: 1px solid #d1d5db; background: #fff; cursor: pointer; font-weight: 500; text-decoration: none; color: var(--text-main); }
-    .wl-btn-done { background: var(--green-main); color: #fff; border-color: var(--green-main); }
-    .wl-modal-bg { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.45); z-index: 9999; align-items: center; justify-content: center; padding: 16px; }
-    .wl-modal-box { background: #fff; border-radius: 20px; padding: 20px; width: 100%; max-width: 380px; box-shadow: 0 10px 25px rgba(0,0,0,0.15); }
-    .wl-input { width: 100%; padding: 10px 12px; border: 1.5px solid var(--purple-border); border-radius: 12px; margin-bottom: 10px; font-size: 14px; font-family: inherit; }
-  `;
-  document.head.appendChild(style);
+   // ---------- A) แนะนำ หนัง / ซีรีส์ / เพลง / การ์ตูน ----------
+(function initRecs() {
+  const TYPES = { movie: ['🎬', 'หนัง'], series: ['📺', 'ซีรีส์'], music: ['🎵', 'เพลง'], cartoon: ['🧸', 'การ์ตูน'] };
+  const PLATS = {
+    'Netflix': '#e50914', 'Max': '#002be7', 'Disney+ Hotstar': '#0f1b5c', 'Prime Video': '#00a8e1',
+    'Viu': '#d99a00', 'iQIYI / WeTV': '#00a74a', 'YouTube': '#ff0033', 'Spotify': '#1db954'
+  };
+  let typeFilter = 'all', showDone = false, seen = null, lastData = null;
+  const $ = id => document.getElementById(id);
 
-  const shell = document.querySelector('.app-shell') || document.body;
+  const css = document.createElement('style');
+  css.textContent = `
+    .rec-item{background:var(--purple-soft);border:1px solid var(--purple-border);border-radius:14px;padding:10px 12px;margin-bottom:8px}
+    .rec-item.done{background:var(--green-soft);border-color:var(--green-border);opacity:.85}
+    .rec-top{display:flex;justify-content:space-between;gap:8px;align-items:flex-start;font-size:14px}
+    .rec-plat{color:#fff;font-size:10px;font-weight:600;padding:2px 8px;border-radius:99px;white-space:nowrap}
+    .rec-note{font-size:12px;color:var(--text-muted);margin:4px 0}
+    .rec-by{font-size:10px;color:var(--text-muted)}
+    .rec-act{display:flex;gap:6px;margin-top:8px;flex-wrap:wrap}
+    .rec-act button,.rec-act a{font-size:11px;padding:4px 10px;border-radius:8px;border:1px solid #d1d5db;background:#fff;color:var(--text-main);text-decoration:none}
+    .rec-act .ok{background:var(--green-main);border-color:var(--green-main);color:#fff}
+    .rec-toggle{font-size:11px;color:var(--text-muted);display:flex;gap:6px;align-items:center;margin-bottom:8px}`;
+  document.head.appendChild(css);
+
   const card = document.createElement('div');
-  card.id = 'watchlistCard';
+  card.className = 'card';
   card.innerHTML = `
-    <div class="wl-header">
-      <div class="wl-title">🎬 ลิสต์หนัง & ซีรีส์น่าดู</div>
-      <button type="button" class="wl-add-btn" id="openWlModalBtn">+ แนะนำเรื่องใหม่</button>
-    </div>
-    <div id="wlListContainer"><div style="text-align:center;color:var(--text-muted);font-size:13px;padding:12px;">ยังไม่มีรายการหนัง กดปุ่ม "+ แนะนำเรื่องใหม่" เพื่อป้ายยาแฟนได้เลย!</div></div>
-  `;
-  shell.appendChild(card);
+    <div class="card-title"><span>🍿 แนะนำให้แฟน ดู & ฟัง</span>
+      <button type="button" class="btn-mini btn-purple" id="recOpen">+ แนะนำ</button></div>
+    <div class="budget-pills" id="recTypes"></div>
+    <label class="rec-toggle"><input type="checkbox" id="recDone"> แสดงเรื่องที่ดู/ฟังแล้ว</label>
+    <div id="recList"></div>`;
+  $('tab-memory').appendChild(card);
 
   const modal = document.createElement('div');
-  modal.className = 'wl-modal-bg';
-  modal.id = 'wlModal';
-  modal.innerHTML = `
-    <div class="wl-modal-box">
-      <div style="font-weight:700;font-size:16px;margin-bottom:12px;color:var(--purple-dark);">🍿 แนะนำหนัง / ซีรีส์ให้แฟน</div>
-      <input type="text" id="wlName" class="wl-input" placeholder="ชื่อเรื่อง (เช่น Queen of Tears)" />
-      <select id="wlPlatform" class="wl-input">
-        <option value="Netflix">Netflix</option>
-        <option value="Disney+">Disney+</option>
-        <option value="Prime Video">Prime Video</option>
-        <option value="iQIYI / WeTV">iQIYI / WeTV</option>
-        <option value="YouTube / โรงหนัง">YouTube / โรงหนัง</option>
-      </select>
-      <input type="text" id="wlNote" class="wl-input" placeholder="ทำไมถึงอยากให้ดู (เช่น พระเอกหล่อมาก สนุกสุดๆ)" />
-      <input type="url" id="wlLink" class="wl-input" placeholder="ลิงก์ตัวอย่าง หรือลิงก์ดู (ถ้ามี)" />
-      <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:6px;">
-        <button type="button" class="wl-btn-sm" id="closeWlModalBtn">ยกเลิก</button>
-        <button type="button" class="wl-add-btn" id="saveWlBtn">บันทึก & แชร์ให้แฟน 💜💚</button>
-      </div>
-    </div>
-  `;
+  modal.id = 'recModal';
+  modal.className = 'modal-bg';
+  modal.innerHTML = `<div class="modal-card">
+    <h3 style="margin-top:0;color:var(--purple-dark)">🍿 แนะนำให้แฟน</h3>
+    <select id="recType" class="input-field">${Object.entries(TYPES).map(([k, [e, l]]) => `<option value="${k}">${e} ${l}</option>`).join('')}</select>
+    <input id="recTitle" class="input-field" placeholder="ชื่อเรื่อง หรือ ชื่อเพลง - ศิลปิน">
+    <select id="recPlat" class="input-field">${Object.keys(PLATS).map(p => `<option>${p}</option>`).join('')}</select>
+    <input id="recNote" class="input-field" placeholder="ทำไมอยากให้ดู/ฟัง">
+    <input id="recLink" class="input-field" type="url" placeholder="ลิงก์ (ถ้ามี)">
+    <button type="button" class="btn-mini btn-purple" style="width:100%;padding:10px" id="recSave">ส่งให้แฟน 💜💚</button>
+    <button type="button" class="btn-mini" style="width:100%;margin-top:6px;background:none" id="recCancel">ยกเลิก</button>
+  </div>`;
   document.body.appendChild(modal);
 
-  document.getElementById('openWlModalBtn').onclick = () => { modal.style.display = 'flex'; };
-  document.getElementById('closeWlModalBtn').onclick = () => { modal.style.display = 'none'; };
-
-  document.getElementById('saveWlBtn').onclick = () => {
-    const title = document.getElementById('wlName').value.trim();
-    const platform = document.getElementById('wlPlatform').value;
-    const note = document.getElementById('wlNote').value.trim();
-    const link = document.getElementById('wlLink').value.trim();
-    if (!title) return alert('กรุณากรอกชื่อหนังหรือซีรีส์ก่อนครับ');
-    const by = (typeof currentUser !== 'undefined' && currentUser) ? currentUser : 'แฟน';
-    safeWrite(() => push(ref(db, roomPath('watchlist')), {
-      title, platform, note, link, by, watched: false, createdAt: Date.now()
-    }));
-    document.getElementById('wlName').value = '';
-    document.getElementById('wlNote').value = '';
-    document.getElementById('wlLink').value = '';
-    modal.style.display = 'none';
+  $('recOpen').onclick = () => openModal('recModal');
+  $('recCancel').onclick = () => closeModal('recModal');
+  $('recDone').onchange = e => { showDone = e.target.checked; renderRecs(lastData); };
+  $('recType').onchange = e => {
+    const music = e.target.value === 'music', p = $('recPlat');
+    if (music && p.value !== 'YouTube') p.value = 'Spotify';
+    if (!music && p.value === 'Spotify') p.value = 'Netflix';
   };
 
-  function bindWatchlistSync() {
-    if (typeof onValue !== 'function' || typeof db === 'undefined' || typeof roomPath !== 'function') {
-      return setTimeout(bindWatchlistSync, 800);
-    }
-    try {
-      onValue(ref(db, roomPath('watchlist')), (snap) => {
-        const val = snap.val();
-        const container = document.getElementById('wlListContainer');
-        if (!val) {
-          container.innerHTML = '<div style="text-align:center;color:var(--text-muted);font-size:13px;padding:12px;">ยังไม่มีรายการหนัง กดปุ่ม "+ แนะนำเรื่องใหม่" เพื่อป้ายยาแฟนได้เลย!</div>';
-          return;
-        }
-        const entries = Object.entries(val).sort((a, b) => (a[1].watched === b[1].watched ? (b[1].createdAt || 0) - (a[1].createdAt || 0) : a[1].watched ? 1 : -1));
-        container.innerHTML = entries.map(([id, item]) => `
-          <div class="wl-item ${item.watched ? 'watched' : ''}">
-            <div class="wl-item-top">
-              <div class="wl-movie-name">${item.watched ? '✅ ' : '🎞️ '}${item.title}</div>
-              <span class="wl-badge">${item.platform || 'ทั่วไป'}</span>
-            </div>
-            ${item.note ? `<div class="wl-note">💬 "${item.note}" <span style="font-size:11px;">(แนะนำโดย ${item.by || 'แฟน'})</span></div>` : ''}
-            <div class="wl-actions">
-              <button type="button" class="wl-btn-sm ${item.watched ? '' : 'wl-btn-done'}" onclick="window.toggleWlWatched('${id}', ${!item.watched})">
-                ${item.watched ? '↩️ ย้ายกลับเป็นยังไม่ดู' : '✔️ ดูด้วยกันแล้ว'}
-              </button>
-              ${item.link ? `<a href="${item.link}" target="_blank" class="wl-btn-sm">🔗 เปิดลิงก์</a>` : ''}
-              <button type="button" class="wl-btn-sm" style="color:#ef4444;" onclick="window.deleteWlItem('${id}')">🗑️ ลบ</button>
-            </div>
-          </div>
-        `).join('');
-      });
-    } catch (e) {
-      setTimeout(bindWatchlistSync, 1000);
-    }
+  $('recSave').onclick = () => {
+    const title = $('recTitle').value.trim(), link = $('recLink').value.trim();
+    if (!title) return alert('กรุณากรอกชื่อเรื่องหรือชื่อเพลงก่อนนะ');
+    if (link && !/^https?:\/\//i.test(link)) return alert('ลิงก์ต้องขึ้นต้นด้วย https://');
+    safeWrite(() => push(ref(db, roomPath('watchlist')), {
+      type: $('recType').value, title, platform: $('recPlat').value,
+      note: $('recNote').value.trim(), link, byRole: myRole, watched: false, createdAt: serverTimestamp()
+    }));
+    $('recTitle').value = $('recNote').value = $('recLink').value = '';
+    closeModal('recModal');
+  };
+
+  const nameOf = role => role === 'girl' ? (cachedData.girl?.name || 'Mmm 💜') : role === 'dog' ? (cachedData.dog?.name || 'Puppy 💚') : 'แฟน';
+  function openUrl(it) {
+    const own = safeUrl(it.link, '');
+    if (own) return own;
+    const q = encodeURIComponent(it.title || '');
+    if (it.platform === 'YouTube') return `https://www.youtube.com/results?search_query=${q}`;
+    if (it.platform === 'Spotify') return `https://open.spotify.com/search/${q}`;
+    return `https://www.google.com/search?q=${encodeURIComponent((it.title || '') + ' ' + (it.platform || ''))}`;
   }
 
-  window.toggleWlWatched = (id, state) => {
-    safeWrite(() => update(ref(db, roomPath('watchlist/' + id)), { watched: state }));
-  };
-  window.deleteWlItem = (id) => {
-    if (confirm('ลบเรื่องนี้ออกจากลิสต์ใช่ไหมครับ?')) {
-      safeWrite(() => remove(ref(db, roomPath('watchlist/' + id))));
-    }
-  };
+  function renderRecs(obj) {
+    lastData = obj;
+    const all = Object.entries(obj || {});
 
-  bindWatchlistSync();
+    if (seen === null) seen = new Set(all.map(([id]) => id));
+    else all.forEach(([id, it]) => {
+      if (seen.has(id)) return;
+      seen.add(id);
+      if (it.byRole && it.byRole !== myRole) {
+        showStickerToast((TYPES[it.type] || TYPES.movie)[0] + '🍿', `${nameOf(it.byRole)} แนะนำ: ${it.title}`);
+      }
+    });
+
+    const pills = [['all', 'ทั้งหมด']].concat(Object.entries(TYPES).map(([k, [e, l]]) => [k, `${e} ${l}`]));
+    $('recTypes').innerHTML = pills.map(([k, l]) => {
+      const n = all.filter(([, it]) => (k === 'all' || (it.type || 'movie') === k) && !it.watched).length;
+      return `<button type="button" class="b-pill${k === typeFilter ? ' active' : ''}" data-rec-type="${k}">${l}${n ? ' ' + n : ''}</button>`;
+    }).join('');
+
+    const list = all
+      .filter(([, it]) => (typeFilter === 'all' || (it.type || 'movie') === typeFilter) && (showDone || !it.watched))
+      .sort((a, b) => (a[1].watched - b[1].watched) || ((b[1].createdAt || 0) - (a[1].createdAt || 0)));
+
+    $('recList').innerHTML = list.map(([id, it]) => {
+      const [emo] = TYPES[it.type] || TYPES.movie, music = it.type === 'music';
+      return `<div class="rec-item${it.watched ? ' done' : ''}">
+        <div class="rec-top"><b>${it.watched ? '✅' : emo} ${escapeHtml(it.title)}</b>
+          <span class="rec-plat" style="background:${PLATS[it.platform] || '#6b7280'}">${escapeHtml(it.platform || 'อื่นๆ')}</span></div>
+        ${it.note ? `<div class="rec-note">💬 ${escapeHtml(it.note)}</div>` : ''}
+        <div class="rec-by">แนะนำโดย ${escapeHtml(nameOf(it.byRole))}${it.createdAt ? ' • ' + formatTimeAgo(it.createdAt) : ''}</div>
+        <div class="rec-act">
+          <button type="button" class="${it.watched ? '' : 'ok'}" data-rec-done="${escapeHtml(id)}">${it.watched ? '↩️ ยังไม่' + (music ? 'ฟัง' : 'ดู') : '✔️ ' + (music ? 'ฟัง' : 'ดู') + 'แล้ว'}</button>
+          <a href="${escapeHtml(openUrl(it))}" target="_blank" rel="noopener">${music ? '🎧 ฟัง' : '▶️ เปิดดู'}</a>
+          <button type="button" data-rec-del="${escapeHtml(id)}">🗑️</button>
+        </div></div>`;
+    }).join('') || `<p style="font-size:12px;color:var(--text-muted);text-align:center">${all.length ? 'ไม่มีรายการในหมวดนี้' : 'ยังไม่มีรายการ กด + แนะนำ เพื่อป้ายยาแฟนได้เลย 🍿'}</p>`;
+  }
+
+  card.addEventListener('click', e => {
+    const t = e.target.closest('[data-rec-type]');
+    if (t) { typeFilter = t.dataset.recType; return renderRecs(lastData); }
+    const d = e.target.closest('[data-rec-done]');
+    if (d) {
+      const it = (lastData || {})[d.dataset.recDone];
+      if (it) safeWrite(() => update(ref(db, roomPath('watchlist/' + d.dataset.recDone)), { watched: !it.watched }));
+      return;
+    }
+    const x = e.target.closest('[data-rec-del]');
+    if (x && confirm('ลบรายการนี้ใช่ไหม?')) safeWrite(() => remove(ref(db, roomPath('watchlist/' + x.dataset.recDel))));
+  });
+
+  const baseApply = applyRoomData;
+  applyRoomData = data => { baseApply(data); renderRecs(data.watchlist); };
 })();
+
+setInterval(() => renderGPS(cachedData.dog?.gps, cachedData.girl?.gps), 60000);
   </script>
   <script>if('serviceWorker' in navigator){navigator.serviceWorker.register('/sw.js');}</script>
 </body>
