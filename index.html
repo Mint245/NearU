@@ -44,6 +44,7 @@ input,select{width:100%;padding:9px 11px;border:1.5px solid #e5e7eb;border-radiu
 #map{height:240px;border-radius:14px;border:1.5px solid var(--gb);margin-bottom:8px;z-index:1}
 #pmap{height:300px;border-radius:14px;border:1.5px solid var(--gb);margin-bottom:8px;z-index:1}
 .bigd{text-align:center;background:linear-gradient(135deg,#f3e8ff,#d1fae5);border:1.5px solid var(--pb);border-radius:14px;padding:10px;margin-bottom:8px;font-size:12px;color:var(--pd)}.bigd b{display:block;font-size:26px;line-height:1.3}
+#pRes .chip{white-space:normal;text-align:left}
 .pin.pick{border:2px dashed #ef4444;width:30px;height:30px;font-size:14px}
 .pin{width:36px;height:36px;border-radius:50%;background:#fff;display:grid;place-items:center;font-size:19px;box-shadow:0 3px 10px #0004}
 .pin.g{border:3px solid var(--g)}.pin.p{border:3px solid var(--p)}.pin.o{border:2px solid #f59e0b;width:28px;height:28px;font-size:14px}
@@ -104,15 +105,16 @@ nav button{background:none;font-size:10px;color:var(--m)}nav span{display:block;
 <!-- PLACES -->
 <div class="tab" id="t-place">
  <div class="card cg"><div class="ct"><span>🗺️ แผนที่ที่เที่ยว</span><button class="b bl" id="pFit">ดูทั้งหมด</button></div>
-  <div id="pmap"></div><p class="mute">📍 = ที่เที่ยว • แตะหมุดเพื่อดูงบและนำทาง • แตะที่ว่างบนแผนที่เพื่อปักหมุดที่เที่ยวใหม่</p></div>
- <div class="card"><div class="ct">💸 ที่เที่ยวตามงบ</div>
-  <div class="scroll" id="tiers"></div><div id="places" style="margin-top:8px"></div></div>
- <div class="card"><div class="ct">+ เพิ่มที่เที่ยว</div>
-  <input id="pName" placeholder="ชื่อสถานที่ เช่น คาเฟ่น้องหมา สยาม">
+  <div id="pmap"></div><p class="mute">📍 = ที่เที่ยว • แตะหมุดเพื่อดูงบและนำทาง • พิมพ์ชื่อด้านล่างหรือแตะบนแผนที่เพื่อปักหมุด ลากหมุด ➕ เพื่อปรับตำแหน่งได้</p></div>
+ <div class="card"><div class="ct">🔎 ค้นหา & เพิ่มที่เที่ยว</div>
+  <input id="pName" placeholder="พิมพ์ชื่อสถานที่ เช่น สวนลุมพินี แล้วหมุดจะเลื่อนไปเอง" autocomplete="off">
+  <div id="pRes" style="margin:-2px 0 8px"></div>
   <input id="pPrice" type="number" placeholder="งบต่อคู่ (บาท)">
   <input id="pMap" placeholder="ลิงก์ Google Maps (ถ้ามี)">
   <p class="mute" id="pPick">ยังไม่ได้ปักหมุด แตะบนแผนที่ด้านบนเพื่อเลือกตำแหน่ง</p>
   <button class="b" id="pAdd">บันทึกสถานที่</button></div>
+ <div class="card"><div class="ct">💸 ที่เที่ยวตามงบ</div>
+  <div class="scroll" id="tiers"></div><div id="places" style="margin-top:8px"></div></div>
 </div>
 
 <!-- MEMORY + RECS -->
@@ -245,12 +247,49 @@ function fitPlaces() {
   return true;
 }
 $('pFit').onclick = fitPlaces;
-function clearPick() { pickLL = null; if (pmk.pick) { pmap.removeLayer(pmk.pick); pmk.pick = null; } $('pPick').textContent = 'ยังไม่ได้ปักหมุด แตะบนแผนที่ด้านบนเพื่อเลือกตำแหน่ง'; }
-pmap.on('click', e => {
-  pickLL = e.latlng;
-  if (!pmk.pick) pmk.pick = L.marker(pickLL, { icon: icon('➕', 'o pick') }).addTo(pmap); else pmk.pick.setLatLng(pickLL);
+function clearPick() { pickLL = null; if (pmk.pick) { pmap.removeLayer(pmk.pick); pmk.pick = null; } $('pPick').textContent = 'ยังไม่ได้ปักหมุด แตะบนแผนที่ด้านบนเพื่อเลือกตำแหน่ง'; $('pRes').innerHTML = ''; geoHits = []; geoSeq++; }
+function setPick(ll, fly) {
+  pickLL = L.latLng(ll.lat, ll.lng);
+  if (!pmk.pick) { pmk.pick = L.marker(pickLL, { icon: icon('➕', 'o pick'), draggable: true }).addTo(pmap); pmk.pick.on('dragend', () => setPick(pmk.pick.getLatLng(), false)); }
+  else pmk.pick.setLatLng(pickLL);
   const g = D[me]?.gps;
-  $('pPick').textContent = `ปักหมุดแล้ว ✓${g && typeof g.lat === 'number' ? ' ห่างจากฉัน ' + distTxt(km(g, pickLL)) : ''} • กรอกชื่อและงบแล้วกดบันทึก`;
+  $('pPick').textContent = `ปักหมุดแล้ว ✓${g && typeof g.lat === 'number' ? ' ห่างจากฉัน ' + distTxt(km(g, pickLL)) : ''} • กรอกงบแล้วกดบันทึก`;
+  if (fly) pmap.setView(pickLL, 16);
+}
+pmap.on('click', e => setPick(e.latlng, false));
+
+// พิมพ์ชื่อ -> ค้นหาตำแหน่งอัตโนมัติ (OpenStreetMap / Photon)
+let geoT = null, geoSeq = 0, geoHits = [];
+$('pName').addEventListener('input', () => {
+  clearTimeout(geoT);
+  const q = $('pName').value.trim();
+  if (q.length < 2) { $('pRes').innerHTML = ''; return; }
+  geoT = setTimeout(() => geoSearch(q), 700);
+});
+async function geoSearch(q) {
+  const seq = ++geoSeq;
+  $('pRes').innerHTML = '<span class="mute">🔎 กำลังค้นหา…</span>';
+  const g = D[me]?.gps;
+  let u = `https://photon.komoot.io/api/?q=${encodeURIComponent(q)}&limit=5&bbox=97.3,5.6,105.7,20.5`;
+  if (g && typeof g.lat === 'number') u += `&lat=${g.lat}&lon=${g.lng}`;
+  try {
+    const j = await (await fetch(u)).json();
+    if (seq !== geoSeq) return;
+    geoHits = (j.features || []).map(f => ({
+      lat: f.geometry.coordinates[1], lng: f.geometry.coordinates[0], name: f.properties.name || q,
+      area: [f.properties.district, f.properties.city || f.properties.county, f.properties.state].filter(Boolean).join(', ')
+    }));
+    if (!geoHits.length) { $('pRes').innerHTML = '<span class="mute">ไม่เจอสถานที่นี้ ลองพิมพ์ชื่ออื่น หรือแตะบนแผนที่เพื่อปักหมุดเอง</span>'; return; }
+    setPick(geoHits[0], true);
+    $('pRes').innerHTML = '<div class="mute">ใช่ที่ไหน? แตะเลือกได้</div>' + geoHits.map((f, i) => `<button class="chip${i ? '' : ' on'}" data-geo="${i}">📍 ${esc(f.name)}${f.area ? ' · ' + esc(f.area) : ''}</button>`).join('');
+  } catch (e) {
+    if (seq === geoSeq) $('pRes').innerHTML = '<span class="mute">ค้นหาไม่ได้ตอนนี้ แตะบนแผนที่เพื่อปักหมุดแทนได้</span>';
+  }
+}
+$('pRes').addEventListener('click', e => {
+  const b = e.target.closest('[data-geo]'); if (!b) return;
+  setPick(geoHits[+b.dataset.geo], true);
+  [...$('pRes').querySelectorAll('[data-geo]')].forEach(x => x.classList.toggle('on', x === b));
 });
 function drawPlaceMap() {
   for (const [w, e, c] of [['dog', '🐶', 'g'], ['girl', '👩🏻‍🦰', 'p']]) {
