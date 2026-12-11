@@ -42,6 +42,9 @@ input,select{width:100%;padding:9px 11px;border:1.5px solid #e5e7eb;border-radiu
 .free{display:inline-block;background:var(--gs);color:var(--gd);border-radius:10px;padding:2px 8px;margin:2px;font-size:11px;font-weight:600}
 .mute{font-size:11px;color:var(--m)}a{color:var(--pd)}
 #map{height:240px;border-radius:14px;border:1.5px solid var(--gb);margin-bottom:8px;z-index:1}
+#pmap{height:300px;border-radius:14px;border:1.5px solid var(--gb);margin-bottom:8px;z-index:1}
+.bigd{text-align:center;background:linear-gradient(135deg,#f3e8ff,#d1fae5);border:1.5px solid var(--pb);border-radius:14px;padding:10px;margin-bottom:8px;font-size:12px;color:var(--pd)}.bigd b{display:block;font-size:26px;line-height:1.3}
+.pin.pick{border:2px dashed #ef4444;width:30px;height:30px;font-size:14px}
 .pin{width:36px;height:36px;border-radius:50%;background:#fff;display:grid;place-items:center;font-size:19px;box-shadow:0 3px 10px #0004}
 .pin.g{border:3px solid var(--g)}.pin.p{border:3px solid var(--p)}.pin.o{border:2px solid #f59e0b;width:28px;height:28px;font-size:14px}
 .dist{background:#fff!important;border:2px solid var(--p)!important;border-radius:99px!important;font-weight:700;color:var(--pd)!important}.dist::before{display:none}
@@ -80,7 +83,7 @@ nav button{background:none;font-size:10px;color:var(--m)}nav span{display:block;
  <div class="card"><div class="ct"><span>เช็กอินความรู้สึกวันนี้</span></div>
   <div class="moods" id="moods"></div><div id="needs"></div><p class="mute" id="partnerMood"></p></div>
  <div class="card cg"><div class="ct"><span>📍 GPS Live</span><span><button class="b bl" id="fitBtn">โฟกัสคู่เรา</button> <button class="b bg" id="gpsBtn">เริ่มแชร์</button></span></div>
-  <div id="map"></div><div id="gpsInfo" style="font-size:12px;line-height:1.7"></div>
+  <div class="bigd" id="distBig"></div><div id="map"></div><div id="gpsInfo" style="font-size:12px;line-height:1.7"></div>
   <p class="mute">อัปเดตทุก 15 วินาทีขณะเปิดแอป ปิดแอปแล้วพิกัดจะถูกลบอัตโนมัติ</p></div>
  <div class="card"><div class="ct">ส่งสติกเกอร์หาแฟน 🐶💕👩🏻‍🦰</div><div class="stk" id="stk"></div></div>
 </div>
@@ -100,12 +103,15 @@ nav button{background:none;font-size:10px;color:var(--m)}nav span{display:block;
 
 <!-- PLACES -->
 <div class="tab" id="t-place">
- <div class="card"><div class="ct">🗺️ ที่เที่ยวตามงบ</div>
+ <div class="card cg"><div class="ct"><span>🗺️ แผนที่ที่เที่ยว</span><button class="b bl" id="pFit">ดูทั้งหมด</button></div>
+  <div id="pmap"></div><p class="mute">📍 = ที่เที่ยว • แตะหมุดเพื่อดูงบและนำทาง • แตะที่ว่างบนแผนที่เพื่อปักหมุดที่เที่ยวใหม่</p></div>
+ <div class="card"><div class="ct">💸 ที่เที่ยวตามงบ</div>
   <div class="scroll" id="tiers"></div><div id="places" style="margin-top:8px"></div></div>
  <div class="card"><div class="ct">+ เพิ่มที่เที่ยว</div>
   <input id="pName" placeholder="ชื่อสถานที่ เช่น คาเฟ่น้องหมา สยาม">
   <input id="pPrice" type="number" placeholder="งบต่อคู่ (บาท)">
-  <input id="pMap" placeholder="ลิงก์ Google Maps (ถ้ามีพิกัดจะปักหมุดบนแผนที่ให้)">
+  <input id="pMap" placeholder="ลิงก์ Google Maps (ถ้ามี)">
+  <p class="mute" id="pPick">ยังไม่ได้ปักหมุด แตะบนแผนที่ด้านบนเพื่อเลือกตำแหน่ง</p>
   <button class="b" id="pAdd">บันทึกสถานที่</button></div>
 </div>
 
@@ -208,6 +214,7 @@ function goTab(t) {
   document.querySelectorAll('.tab').forEach(x => x.classList.toggle('on', x.id === 't-' + t));
   document.querySelectorAll('nav button').forEach(n => n.classList.toggle('on', n.dataset.t === t));
   if (t === 'home') setTimeout(() => map.invalidateSize(), 100);
+  if (t === 'place') setTimeout(() => { pmap.invalidateSize(); if (!pFitted) pFitted = fitPlaces(); }, 100);
 }
 document.querySelectorAll('nav button').forEach(b => b.onclick = () => goTab(b.dataset.t));
 document.addEventListener('click', e => { const g = e.target.closest('[data-goto]'); if (g) goTab(g.dataset.goto); });
@@ -224,6 +231,43 @@ function fit() {
   return pts.length > 0;
 }
 $('fitBtn').onclick = fit;
+
+// ---------- places map ----------
+const pmap = L.map('pmap').setView([13.7563, 100.5018], 12);
+L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}', { maxZoom: 18, attribution: 'Tiles © Esri' }).addTo(pmap);
+const pmk = { dog: null, girl: null, places: [], pick: null };
+let pickLL = null, pFitted = false;
+function fitPlaces() {
+  const pts = pmk.places.map(m => m.getLatLng()); const g = D[me]?.gps;
+  if (g && typeof g.lat === 'number') pts.push(L.latLng(g.lat, g.lng));
+  if (!pts.length) return false;
+  pts.length === 1 ? pmap.setView(pts[0], 15) : pmap.fitBounds(L.latLngBounds(pts), { padding: [40, 40], maxZoom: 15 });
+  return true;
+}
+$('pFit').onclick = fitPlaces;
+function clearPick() { pickLL = null; if (pmk.pick) { pmap.removeLayer(pmk.pick); pmk.pick = null; } $('pPick').textContent = 'ยังไม่ได้ปักหมุด แตะบนแผนที่ด้านบนเพื่อเลือกตำแหน่ง'; }
+pmap.on('click', e => {
+  pickLL = e.latlng;
+  if (!pmk.pick) pmk.pick = L.marker(pickLL, { icon: icon('➕', 'o pick') }).addTo(pmap); else pmk.pick.setLatLng(pickLL);
+  const g = D[me]?.gps;
+  $('pPick').textContent = `ปักหมุดแล้ว ✓${g && typeof g.lat === 'number' ? ' ห่างจากฉัน ' + distTxt(km(g, pickLL)) : ''} • กรอกชื่อและงบแล้วกดบันทึก`;
+});
+function drawPlaceMap() {
+  for (const [w, e, c] of [['dog', '🐶', 'g'], ['girl', '👩🏻‍🦰', 'p']]) {
+    const g = D[w]?.gps;
+    if (g && typeof g.lat === 'number') { if (!pmk[w]) pmk[w] = L.marker([g.lat, g.lng], { icon: icon(e, c) }).addTo(pmap); else pmk[w].setLatLng([g.lat, g.lng]); }
+    else if (pmk[w]) { pmap.removeLayer(pmk[w]); pmk[w] = null; }
+  }
+  pmk.places.forEach(m => pmap.removeLayer(m)); pmk.places = [];
+  const myg = D[me]?.gps;
+  Object.entries(D.places || {}).forEach(([id, p]) => {
+    if (typeof p.lat !== 'number') return;
+    const d = myg && typeof myg.lat === 'number' ? `<br>ห่างจากฉัน ${distTxt(km(myg, p))}` : '';
+    const m = L.marker([p.lat, p.lng], { icon: icon('📍', 'o') }).addTo(pmap)
+      .bindPopup(`<b>${esc(p.name)}</b><br>งบ ${esc(p.price)}฿${d}<br><a href="https://www.google.com/maps/dir/?api=1&destination=${+p.lat},${+p.lng}" target="_blank" rel="noopener">นำทาง ↗</a>`);
+    m._pid = id; pmk.places.push(m);
+  });
+}
 function drawMap() {
   for (const [w, e, c] of [['dog', '🐶', 'g'], ['girl', '👩🏻‍🦰', 'p']]) {
     const g = D[w]?.gps;
@@ -287,7 +331,16 @@ function render() {
   const gl = (w, e) => { const g = D[w]?.gps; return g && typeof g.lat === 'number' ? `${e} <b>${esc(nameOf(w))}</b> อัปเดต ${ago(g.at)} • <a href="https://maps.google.com/?q=${+g.lat},${+g.lng}" target="_blank" rel="noopener">นำทาง ↗</a>` : `${e} ${esc(nameOf(w))}: ยังไม่แชร์พิกัด`; };
   const a = D.dog?.gps, b = D.girl?.gps;
   $('gpsInfo').innerHTML = `${gl('dog', '🐶')}<br>${gl('girl', '👩🏻‍🦰')}<br><b style="color:var(--pd)">${a?.lat && b?.lat ? `💕 ห่างกัน ${distTxt(km(a, b))} (ขับรถ ~${Math.max(1, Math.round(km(a, b) / 35 * 60))} นาที)` : 'รอพิกัดทั้งสองเครื่อง'}</b>`;
-  drawMap();
+  drawMap(); drawPlaceMap();
+  const meG = D[me]?.gps, oG = D[other()]?.gps, has = g => g && typeof g.lat === 'number';
+  const fmtMin = x => x < 60 ? Math.max(1, Math.round(x)) + ' นาที' : (x / 60).toFixed(1) + ' ชม.';
+  if (has(meG) && has(oG)) {
+    const k = km(meG, oG);
+    $('distBig').innerHTML = `${k < 0.1 ? '💞 อยู่ใกล้กันมากๆ เลย' : '💕 ตอนนี้เราห่างกัน'}<b>${distTxt(k)}</b><span class="mute">ระยะเส้นตรง • เดิน ~${fmtMin(k / 5 * 60)} • ขับรถ ~${fmtMin(k / 35 * 60)}<br>อัปเดตล่าสุด ${ago(Math.min(meG.at || 0, oG.at || 0))}</span>`;
+  } else {
+    const need = [!has(meG) ? 'กด “เริ่มแชร์” เพื่อแชร์พิกัดของเรา' : '', !has(oG) ? `รอ ${esc(nameOf(other()))} เปิดแชร์พิกัด` : ''].filter(Boolean).join('<br>');
+    $('distBig').innerHTML = `💕 ระยะห่างของเรา<b>– กม.</b><span class="mute">${need}</span>`;
+  }
 
   // couple days
   const sd = D.meta?.startDate; let anniEvent = null;
@@ -328,7 +381,7 @@ function render() {
   // places
   chips($('tiers'), TIERS, tier, v => { tier = v; render(); });
   const pl = Object.entries(D.places || {}).map(([id, p]) => ({ id, ...p })).filter(p => tier === 'all' || p.tier === tier).sort((x, y) => x.price - y.price);
-  $('places').innerHTML = pl.map(p => `<div class="li"><span>🐾 <b>${esc(p.name)}</b> <span class="free">฿${esc(p.price)}</span></span><span><a href="${esc(okUrl(p.map) || 'https://maps.google.com/?q=' + encodeURIComponent(p.name))}" target="_blank" rel="noopener">แผนที่ ↗</a><button class="x" data-del="places/${esc(p.id)}">✕</button></span></div>`).join('') || '<p class="mute">ยังไม่มีที่เที่ยวในงบนี้ เพิ่มได้ด้านล่าง</p>';
+  $('places').innerHTML = pl.map(p => `<div class="li"><span ${typeof p.lat === 'number' ? `data-fly="${esc(p.id)}" style="cursor:pointer"` : ''}>${typeof p.lat === 'number' ? '📍' : '🐾'} <b>${esc(p.name)}</b> <span class="free">฿${esc(p.price)}</span>${typeof p.lat === 'number' && typeof D[me]?.gps?.lat === 'number' ? ` <span class="mute">${distTxt(km(D[me].gps, p))}</span>` : ''}</span><span><a href="${esc(okUrl(p.map) || 'https://maps.google.com/?q=' + encodeURIComponent(p.name))}" target="_blank" rel="noopener">แผนที่ ↗</a><button class="x" data-del="places/${esc(p.id)}">✕</button></span></div>`).join('') || '<p class="mute">ยังไม่มีที่เที่ยวในงบนี้ เพิ่มได้ด้านล่าง</p>';
 
   renderRecs();
 
@@ -362,6 +415,8 @@ function renderRecs() {
 $('recDone').onchange = e => { recDone = e.target.checked; renderRecs(); };
 
 document.addEventListener('click', e => {
+  const fl = e.target.closest('[data-fly]');
+  if (fl) { const mm = pmk.places.find(x => x._pid === fl.dataset.fly); if (mm) { pmap.setView(mm.getLatLng(), 16); mm.openPopup(); $('pmap').scrollIntoView({ behavior: 'smooth', block: 'center' }); } }
   const d = e.target.closest('[data-del]');
   if (d && confirm('ลบรายการนี้ใช่ไหม?')) remove(R(d.dataset.del)).catch(fail);
   const w = e.target.closest('[data-rdone]');
@@ -398,8 +453,10 @@ $('pAdd').onclick = () => {
   const name = $('pName').value.trim(), price = Number($('pPrice').value) || 0, raw = $('pMap').value.trim();
   if (!name) return toast('🗺️', 'ใส่ชื่อสถานที่ก่อนนะ'); if (raw && !okUrl(raw)) return toast('🔗', 'ลิงก์ต้องขึ้นต้นด้วย https://');
   const p = { name, price, tier: price < 300 ? 'low' : price <= 800 ? 'mid' : 'high', map: raw };
-  const c = raw.match(/[@?=/](-?\d{1,2}\.\d+),\s*(-?\d{1,3}\.\d+)/); if (c) { p.lat = +c[1]; p.lng = +c[2]; }
-  push(R('places'), p).then(() => { $('pName').value = $('pPrice').value = $('pMap').value = ''; toast('🐾', 'เพิ่มที่เที่ยวแล้ว'); }).catch(fail);
+  const c = raw.match(/[@?=/](-?\d{1,2}\.\d+),\s*(-?\d{1,3}\.\d+)/);
+  if (pickLL) { p.lat = pickLL.lat; p.lng = pickLL.lng; } else if (c) { p.lat = +c[1]; p.lng = +c[2]; }
+  if (typeof p.lat !== 'number') return toast('📍', 'แตะบนแผนที่เพื่อปักหมุดก่อน หรือใส่ลิงก์ที่มีพิกัด');
+  push(R('places'), p).then(() => { $('pName').value = $('pPrice').value = $('pMap').value = ''; clearPick(); toast('📍', 'ปักหมุดที่เที่ยวแล้ว'); }).catch(fail);
 };
 $('rAdd').onclick = () => {
   const title = $('rTitle').value.trim(), link = $('rLink').value.trim();
