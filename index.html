@@ -1623,6 +1623,130 @@
         alert('บันทึกวันที่เริ่มคบกันเรียบร้อยแล้ว 💜💚');
       }));
     });
+    // === ฟีเจอร์แนะนำหนัง & ซีรีส์ (Watchlist) ===
+(function initWatchlistFeature() {
+  const style = document.createElement('style');
+  style.textContent = `
+    #watchlistCard { background: #fff; border: 1.5px solid var(--purple-border); border-radius: 20px; padding: 16px; margin: 14px 0; box-shadow: 0 4px 12px rgba(139,92,246,0.08); }
+    .wl-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
+    .wl-title { font-weight: 700; font-size: 16px; color: var(--purple-dark); display: flex; align-items: center; gap: 6px; }
+    .wl-add-btn { background: linear-gradient(135deg, var(--purple-main), var(--green-main)); color: #fff; border: none; border-radius: 12px; padding: 6px 12px; font-size: 13px; font-weight: 600; cursor: pointer; }
+    .wl-item { background: var(--purple-soft); border: 1px solid var(--purple-border); border-radius: 14px; padding: 12px; margin-bottom: 10px; transition: 0.2s; }
+    .wl-item.watched { background: var(--green-soft); border-color: var(--green-border); opacity: 0.85; }
+    .wl-item-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
+    .wl-movie-name { font-weight: 700; font-size: 15px; color: var(--text-main); }
+    .wl-badge { font-size: 11px; padding: 2px 8px; border-radius: 99px; background: #fff; color: var(--purple-dark); font-weight: 600; border: 1px solid var(--purple-border); white-space: nowrap; }
+    .wl-note { font-size: 13px; color: var(--text-muted); margin: 6px 0; line-height: 1.4; }
+    .wl-actions { display: flex; gap: 6px; margin-top: 8px; flex-wrap: wrap; }
+    .wl-btn-sm { font-size: 12px; padding: 4px 10px; border-radius: 8px; border: 1px solid #d1d5db; background: #fff; cursor: pointer; font-weight: 500; text-decoration: none; color: var(--text-main); }
+    .wl-btn-done { background: var(--green-main); color: #fff; border-color: var(--green-main); }
+    .wl-modal-bg { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.45); z-index: 9999; align-items: center; justify-content: center; padding: 16px; }
+    .wl-modal-box { background: #fff; border-radius: 20px; padding: 20px; width: 100%; max-width: 380px; box-shadow: 0 10px 25px rgba(0,0,0,0.15); }
+    .wl-input { width: 100%; padding: 10px 12px; border: 1.5px solid var(--purple-border); border-radius: 12px; margin-bottom: 10px; font-size: 14px; font-family: inherit; }
+  `;
+  document.head.appendChild(style);
+
+  const shell = document.querySelector('.app-shell') || document.body;
+  const card = document.createElement('div');
+  card.id = 'watchlistCard';
+  card.innerHTML = `
+    <div class="wl-header">
+      <div class="wl-title">🎬 ลิสต์หนัง & ซีรีส์น่าดู</div>
+      <button type="button" class="wl-add-btn" id="openWlModalBtn">+ แนะนำเรื่องใหม่</button>
+    </div>
+    <div id="wlListContainer"><div style="text-align:center;color:var(--text-muted);font-size:13px;padding:12px;">ยังไม่มีรายการหนัง กดปุ่ม "+ แนะนำเรื่องใหม่" เพื่อป้ายยาแฟนได้เลย!</div></div>
+  `;
+  shell.appendChild(card);
+
+  const modal = document.createElement('div');
+  modal.className = 'wl-modal-bg';
+  modal.id = 'wlModal';
+  modal.innerHTML = `
+    <div class="wl-modal-box">
+      <div style="font-weight:700;font-size:16px;margin-bottom:12px;color:var(--purple-dark);">🍿 แนะนำหนัง / ซีรีส์ให้แฟน</div>
+      <input type="text" id="wlName" class="wl-input" placeholder="ชื่อเรื่อง (เช่น Queen of Tears)" />
+      <select id="wlPlatform" class="wl-input">
+        <option value="Netflix">Netflix</option>
+        <option value="Disney+">Disney+</option>
+        <option value="Prime Video">Prime Video</option>
+        <option value="iQIYI / WeTV">iQIYI / WeTV</option>
+        <option value="YouTube / โรงหนัง">YouTube / โรงหนัง</option>
+      </select>
+      <input type="text" id="wlNote" class="wl-input" placeholder="ทำไมถึงอยากให้ดู (เช่น พระเอกหล่อมาก สนุกสุดๆ)" />
+      <input type="url" id="wlLink" class="wl-input" placeholder="ลิงก์ตัวอย่าง หรือลิงก์ดู (ถ้ามี)" />
+      <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:6px;">
+        <button type="button" class="wl-btn-sm" id="closeWlModalBtn">ยกเลิก</button>
+        <button type="button" class="wl-add-btn" id="saveWlBtn">บันทึก & แชร์ให้แฟน 💜💚</button>
+      </div>
+    </div>
+  `;
+  document.body.appendChild(modal);
+
+  document.getElementById('openWlModalBtn').onclick = () => { modal.style.display = 'flex'; };
+  document.getElementById('closeWlModalBtn').onclick = () => { modal.style.display = 'none'; };
+
+  document.getElementById('saveWlBtn').onclick = () => {
+    const title = document.getElementById('wlName').value.trim();
+    const platform = document.getElementById('wlPlatform').value;
+    const note = document.getElementById('wlNote').value.trim();
+    const link = document.getElementById('wlLink').value.trim();
+    if (!title) return alert('กรุณากรอกชื่อหนังหรือซีรีส์ก่อนครับ');
+    const by = (typeof currentUser !== 'undefined' && currentUser) ? currentUser : 'แฟน';
+    safeWrite(() => push(ref(db, roomPath('watchlist')), {
+      title, platform, note, link, by, watched: false, createdAt: Date.now()
+    }));
+    document.getElementById('wlName').value = '';
+    document.getElementById('wlNote').value = '';
+    document.getElementById('wlLink').value = '';
+    modal.style.display = 'none';
+  };
+
+  function bindWatchlistSync() {
+    if (typeof onValue !== 'function' || typeof db === 'undefined' || typeof roomPath !== 'function') {
+      return setTimeout(bindWatchlistSync, 800);
+    }
+    try {
+      onValue(ref(db, roomPath('watchlist')), (snap) => {
+        const val = snap.val();
+        const container = document.getElementById('wlListContainer');
+        if (!val) {
+          container.innerHTML = '<div style="text-align:center;color:var(--text-muted);font-size:13px;padding:12px;">ยังไม่มีรายการหนัง กดปุ่ม "+ แนะนำเรื่องใหม่" เพื่อป้ายยาแฟนได้เลย!</div>';
+          return;
+        }
+        const entries = Object.entries(val).sort((a, b) => (a[1].watched === b[1].watched ? (b[1].createdAt || 0) - (a[1].createdAt || 0) : a[1].watched ? 1 : -1));
+        container.innerHTML = entries.map(([id, item]) => `
+          <div class="wl-item ${item.watched ? 'watched' : ''}">
+            <div class="wl-item-top">
+              <div class="wl-movie-name">${item.watched ? '✅ ' : '🎞️ '}${item.title}</div>
+              <span class="wl-badge">${item.platform || 'ทั่วไป'}</span>
+            </div>
+            ${item.note ? `<div class="wl-note">💬 "${item.note}" <span style="font-size:11px;">(แนะนำโดย ${item.by || 'แฟน'})</span></div>` : ''}
+            <div class="wl-actions">
+              <button type="button" class="wl-btn-sm ${item.watched ? '' : 'wl-btn-done'}" onclick="window.toggleWlWatched('${id}', ${!item.watched})">
+                ${item.watched ? '↩️ ย้ายกลับเป็นยังไม่ดู' : '✔️ ดูด้วยกันแล้ว'}
+              </button>
+              ${item.link ? `<a href="${item.link}" target="_blank" class="wl-btn-sm">🔗 เปิดลิงก์</a>` : ''}
+              <button type="button" class="wl-btn-sm" style="color:#ef4444;" onclick="window.deleteWlItem('${id}')">🗑️ ลบ</button>
+            </div>
+          </div>
+        `).join('');
+      });
+    } catch (e) {
+      setTimeout(bindWatchlistSync, 1000);
+    }
+  }
+
+  window.toggleWlWatched = (id, state) => {
+    safeWrite(() => update(ref(db, roomPath('watchlist/' + id)), { watched: state }));
+  };
+  window.deleteWlItem = (id) => {
+    if (confirm('ลบเรื่องนี้ออกจากลิสต์ใช่ไหมครับ?')) {
+      safeWrite(() => remove(ref(db, roomPath('watchlist/' + id))));
+    }
+  };
+
+  bindWatchlistSync();
+})();
   </script>
   <script>if('serviceWorker' in navigator){navigator.serviceWorker.register('/sw.js');}</script>
 </body>
