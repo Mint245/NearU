@@ -79,7 +79,7 @@ nav button{background:none;font-size:10px;color:var(--m)}nav span{display:block;
   <div><div class="bub" id="dogStatus"></div><div class="av avg" id="dogAv" data-goto="set"></div><b style="color:var(--gd)"><span class="dot" id="dogOn"></span><span id="dogName"></span></b></div>
   <div><div class="bub" id="girlStatus"></div><div class="av avp" id="girlAv" data-goto="set"></div><b style="color:var(--pd)"><span class="dot" id="girlOn"></span><span id="girlName"></span></b></div>
  </div>
- <div class="card"><div class="scroll" id="quick"></div></div>
+ <div class="card"><div class="scroll" id="quick"></div><p class="mute" style="margin:6px 0 0">แตะสถานะเดิมอีกครั้งเพื่อยกเลิก</p></div>
  <div class="card"><div class="ct"><span>เช็กอินความรู้สึกวันนี้</span></div>
   <div class="moods" id="moods"></div><div id="needs"></div><p class="mute" id="partnerMood"></p></div>
  <div class="card cg"><div class="ct"><span>📍 GPS Live</span><span><button class="b bl" id="fitBtn">โฟกัสคู่เรา</button> <button class="b bg" id="gpsBtn">เริ่มแชร์</button></span></div>
@@ -201,7 +201,7 @@ function chips(el, items, cur, onPick, attr = '') {
 }
 
 // ---------- static UI ----------
-const QUICK = ['เรียนอยู่ 📚', 'เหนื่อย 😴', 'คิดถึงนะ 💜', 'กินข้าวอยู่ 🍜', 'ว่างแล้ว 📞', 'ขับรถอยู่ 🚗'];
+const QUICK = ['เรียนอยู่ 📚', 'ทำงานอยู่ 💼', 'ทำโปรเจกต์อยู่ 💻', 'กินข้าวอยู่ 🍜', 'อาบน้ำอยู่ 🛁', 'นอนแล้ว 🌙', 'เหนื่อย 🥱', 'คิดถึงนะ 💜', 'ว่างแล้ว 📞', 'ขับรถอยู่ 🚗'];
 const MOODS = ['🥰', '🥺', '😴', '😣', '😭'];
 const NEEDS = ['อยากให้ปลอบ 🫂', 'อยากคุย 💬', 'ขออยู่เงียบๆ 🤫'];
 const STK = [['🐶🤗👩🏻‍🦰', 'กอดแน่นๆ น้า!', 'กอด'], ['🐶🥺💜', 'คิดถึงที่สุดเลย', 'คิดถึง'], ['👩🏻‍🦰💚🐶', 'ส่งหัวใจให้นะ', 'หัวใจ'], ['🐶🎉👩🏻‍🦰', 'สู้ๆ นะคนเก่ง!', 'สู้ๆ']];
@@ -282,15 +282,15 @@ function render() {
   for (const w of ['dog', 'girl']) {
     const p = D[w] || {};
     $(w + 'Name').textContent = nameOf(w);
-    $(w + 'Status').textContent = p.status || 'ยังไม่ตั้งสถานะ';
+    $(w + 'Status').textContent = p.status ? p.status + (p.statusAt ? ' · ' + ago(p.statusAt) : '') : 'ยังไม่ตั้งสถานะ';
     $(w + 'On').classList.toggle('on', !!p.online);
     $(w + 'Av').innerHTML = String(p.photo || '').startsWith('data:image/') ? `<img src="${p.photo}" alt="">` : (w === 'dog' ? '🐶' : '👩🏻‍🦰');
   }
   if (document.activeElement !== $('myName')) $('myName').value = nameOf(me);
-  chips($('quick'), QUICK.map(q => [q, q]), m.status, v => W(me, { status: v }));
+  chips($('quick'), QUICK.map(q => [q, q]), m.status, v => W(me, { status: v === m.status ? null : v, statusAt: serverTimestamp() }));
   $('moods').innerHTML = MOODS.map(x => `<button class="${x === m.mood ? 'on' : ''}">${x}</button>`).join('');
-  [...$('moods').children].forEach((b, i) => b.onclick = () => W(me, { mood: MOODS[i], moodAt: serverTimestamp() }));
-  chips($('needs'), NEEDS.map(n => [n, n]), m.need, v => W(me, { need: v, moodAt: serverTimestamp() }));
+  [...$('moods').children].forEach((b, i) => b.onclick = () => W(me, { mood: MOODS[i] === m.mood ? null : MOODS[i], moodAt: serverTimestamp() }));
+  chips($('needs'), NEEDS.map(n => [n, n]), m.need, v => W(me, { need: v === m.need ? null : v, moodAt: serverTimestamp() }));
   $('partnerMood').textContent = `${nameOf(other())}: ${[o.mood, o.need].filter(Boolean).join(' ') || 'รอเช็กอินวันนี้'} ${ago(o.moodAt)}`;
 
   // GPS
