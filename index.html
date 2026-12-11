@@ -42,7 +42,6 @@ input,select{width:100%;padding:9px 11px;border:1.5px solid #e5e7eb;border-radiu
 .free{display:inline-block;background:var(--gs);color:var(--gd);border-radius:10px;padding:2px 8px;margin:2px;font-size:11px;font-weight:600}
 .mute{font-size:11px;color:var(--m)}a{color:var(--pd)}
 #map{height:240px;border-radius:14px;border:1.5px solid var(--gb);margin-bottom:8px;z-index:1}
-#pmap{height:300px;border-radius:14px;border:1.5px solid var(--gb);margin-bottom:8px;z-index:1}
 .bigd{text-align:center;background:linear-gradient(135deg,#f3e8ff,#d1fae5);border:1.5px solid var(--pb);border-radius:14px;padding:10px;margin-bottom:8px;font-size:12px;color:var(--pd)}.bigd b{display:block;font-size:26px;line-height:1.3}
 #pRes .chip{white-space:normal;text-align:left}
 .pin.pick{border:2px dashed #ef4444;width:30px;height:30px;font-size:14px}
@@ -104,17 +103,20 @@ nav button{background:none;font-size:10px;color:var(--m)}nav span{display:block;
 
 <!-- PLACES -->
 <div class="tab" id="t-place">
- <div class="card cg"><div class="ct"><span>🗺️ แผนที่ที่เที่ยว</span><button class="b bl" id="pFit">ดูทั้งหมด</button></div>
-  <div id="pmap"></div><p class="mute">📍 = ที่เที่ยว • แตะหมุดเพื่อดูงบและนำทาง • พิมพ์ชื่อด้านล่างหรือแตะบนแผนที่เพื่อปักหมุด ลากหมุด ➕ เพื่อปรับตำแหน่งได้</p></div>
- <div class="card"><div class="ct">🔎 ค้นหา & เพิ่มที่เที่ยว</div>
-  <div class="row"><input id="pName" placeholder="พิมพ์ชื่อสถานที่ เช่น พัทยา, สวนลุมพินี" autocomplete="off" enterkeyhint="search"><button class="b bg" id="pFind" style="flex:0 0 auto;margin-bottom:8px">🔎 ค้นหา</button></div>
-  <div id="pRes" style="margin:-2px 0 8px"></div>
-  <input id="pPrice" type="number" placeholder="งบต่อคู่ (บาท)">
-  <input id="pMap" placeholder="ลิงก์ Google Maps (ถ้ามี)">
-  <p class="mute" id="pPick">ยังไม่ได้ปักหมุด แตะบนแผนที่ด้านบนเพื่อเลือกตำแหน่ง</p>
-  <button class="b" id="pAdd">บันทึกสถานที่</button></div>
- <div class="card"><div class="ct">💸 ที่เที่ยวตามงบ</div>
-  <div class="scroll" id="tiers"></div><div id="places" style="margin-top:8px"></div></div>
+ <div class="card"><div class="ct">🎲 สุ่มทริปเที่ยว</div>
+  <div class="row"><select id="tProv"></select><select id="tDays"><option value="1">เช้าไปเย็นกลับ</option><option value="2">2 วัน 1 คืน</option><option value="3">3 วัน 2 คืน</option><option value="4">4 วัน 3 คืน</option></select></div>
+  <button class="b" id="tRoll" style="width:100%;padding:11px">🎲 สุ่มทริปให้หน่อย</button>
+  <div id="tPicks" style="margin-top:10px"></div>
+  <p class="mute">ข้อมูลตัวอย่าง ราคาเป็นค่าประมาณ ควรเช็กเวลาเปิดและราคาจริงก่อนไป</p></div>
+ <div class="card cg"><div class="ct">🚗 วิธีเดินทาง (จากกรุงเทพฯ)</div><div id="tModes"></div><div id="tWays" style="font-size:12px;line-height:1.8"></div></div>
+ <div class="card"><div class="ct">💸 งบทริป <span class="mute">อัปเดตสดทั้งสองเครื่อง</span></div>
+  <div id="tEst" style="font-size:12px;line-height:1.8"></div>
+  <hr style="border:0;border-top:1px dashed #e5e7eb;margin:10px 0">
+  <div class="row"><input id="xTitle" placeholder="จ่ายค่าอะไร เช่น ค่าที่พัก"><input id="xAmt" type="number" inputmode="decimal" placeholder="บาท" style="flex:0 0 90px"></div>
+  <button class="b bg" id="xAdd">+ บันทึกที่จ่ายจริง</button><div id="tExp" style="margin-top:10px"></div></div>
+ <div class="card"><div class="ct">➕ เพิ่มร้านโปรดเข้าวงสุ่ม</div>
+  <div class="row"><select id="aCat"></select><input id="aPrice" type="number" placeholder="฿ ต่อคน/คืน" style="flex:0 0 110px"></div>
+  <input id="aName" placeholder="ชื่อร้าน / ที่พัก (จะอยู่ในจังหวัดที่เลือกด้านบน)"><button class="b" id="aAdd">เพิ่มเข้าวงสุ่ม</button></div>
 </div>
 
 <!-- MEMORY + RECS -->
@@ -150,7 +152,7 @@ nav button{background:none;font-size:10px;color:var(--m)}nav span{display:block;
 </main>
 <nav id="nav" hidden>
  <button class="on" data-t="home"><span>🏠</span>หน้าหลัก</button><button data-t="cal"><span>📅</span>ปฏิทิน</button>
- <button data-t="place"><span>🗺️</span>ที่เที่ยว</button><button data-t="mem"><span>📖</span>ความทรงจำ</button>
+ <button data-t="place"><span>🎲</span>ที่เที่ยว</button><button data-t="mem"><span>📖</span>ความทรงจำ</button>
  <button data-t="set"><span>⚙️</span>ตั้งค่า</button>
 </nav>
 </div>
@@ -216,7 +218,6 @@ function goTab(t) {
   document.querySelectorAll('.tab').forEach(x => x.classList.toggle('on', x.id === 't-' + t));
   document.querySelectorAll('nav button').forEach(n => n.classList.toggle('on', n.dataset.t === t));
   if (t === 'home') setTimeout(() => map.invalidateSize(), 100);
-  if (t === 'place') setTimeout(() => { pmap.invalidateSize(); if (!pFitted) pFitted = fitPlaces(); }, 100);
 }
 document.querySelectorAll('nav button').forEach(b => b.onclick = () => goTab(b.dataset.t));
 document.addEventListener('click', e => { const g = e.target.closest('[data-goto]'); if (g) goTab(g.dataset.goto); });
@@ -233,95 +234,6 @@ function fit() {
   return pts.length > 0;
 }
 $('fitBtn').onclick = fit;
-
-// ---------- places map ----------
-const pmap = L.map('pmap').setView([13.7563, 100.5018], 12);
-L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}', { maxZoom: 18, attribution: 'Tiles © Esri' }).addTo(pmap);
-const pmk = { dog: null, girl: null, places: [], pick: null };
-let pickLL = null, pFitted = false;
-function fitPlaces() {
-  const pts = pmk.places.map(m => m.getLatLng()); const g = D[me]?.gps;
-  if (g && typeof g.lat === 'number') pts.push(L.latLng(g.lat, g.lng));
-  if (!pts.length) return false;
-  pts.length === 1 ? pmap.setView(pts[0], 15) : pmap.fitBounds(L.latLngBounds(pts), { padding: [40, 40], maxZoom: 15 });
-  return true;
-}
-$('pFit').onclick = fitPlaces;
-function clearPick() { pickLL = null; if (pmk.pick) { pmap.removeLayer(pmk.pick); pmk.pick = null; } $('pPick').textContent = 'ยังไม่ได้ปักหมุด แตะบนแผนที่ด้านบนเพื่อเลือกตำแหน่ง'; $('pRes').innerHTML = ''; geoHits = []; geoSeq++; }
-function setPick(ll, fly) {
-  pickLL = L.latLng(ll.lat, ll.lng);
-  if (!pmk.pick) { pmk.pick = L.marker(pickLL, { icon: icon('➕', 'o pick'), draggable: true }).addTo(pmap); pmk.pick.on('dragend', () => setPick(pmk.pick.getLatLng(), false)); }
-  else pmk.pick.setLatLng(pickLL);
-  const g = D[me]?.gps;
-  $('pPick').textContent = `ปักหมุดแล้ว ✓${g && typeof g.lat === 'number' ? ' ห่างจากฉัน ' + distTxt(km(g, pickLL)) : ''} • กรอกงบแล้วกดบันทึก`;
-  if (fly) pmap.setView(pickLL, 16);
-}
-pmap.on('click', e => setPick(e.latlng, false));
-
-// พิมพ์ชื่อ -> ค้นหาตำแหน่งอัตโนมัติ (OpenStreetMap / Photon)
-let geoT = null, geoSeq = 0, geoHits = [];
-$('pName').addEventListener('input', () => {
-  clearTimeout(geoT);
-  const q = $('pName').value.trim();
-  if (q.length < 2) { $('pRes').innerHTML = ''; return; }
-  geoT = setTimeout(() => geoSearch(q, false), 900);
-});
-const GEO = {
-  photon: async (q, g) => {
-    let u = `https://photon.komoot.io/api/?q=${encodeURIComponent(q)}&limit=5&bbox=97.3,5.6,105.7,20.5`;
-    if (g) u += `&lat=${g.lat}&lon=${g.lng}`;
-    const r = await fetch(u); if (!r.ok) throw new Error('photon ' + r.status);
-    const j = await r.json();
-    return (j.features || []).map(f => ({ lat: f.geometry.coordinates[1], lng: f.geometry.coordinates[0], name: f.properties.name || q,
-      area: [f.properties.district, f.properties.city || f.properties.county, f.properties.state].filter(Boolean).join(', ') }));
-  },
-  osm: async q => {
-    const r = await fetch(`https://nominatim.openstreetmap.org/search?format=jsonv2&limit=5&countrycodes=th&accept-language=th&q=${encodeURIComponent(q)}`);
-    if (!r.ok) throw new Error('osm ' + r.status);
-    const j = await r.json();
-    return j.map(x => ({ lat: +x.lat, lng: +x.lon, name: x.name || q, area: String(x.display_name || '').split(', ').slice(1, 3).join(', ') }));
-  }
-};
-async function geoSearch(q, manual) {
-  const seq = ++geoSeq;
-  $('pRes').innerHTML = '<span class="mute">🔎 กำลังค้นหา…</span>';
-  const g0 = D[me]?.gps, g = g0 && typeof g0.lat === 'number' ? g0 : null;
-  let hits = null;
-  for (const k of manual ? ['osm', 'photon'] : ['photon']) {
-    try { hits = await GEO[k](q, g); if (hits.length) break; } catch (e) { console.warn(e); }
-  }
-  if (seq !== geoSeq) return;
-  if (hits === null && !manual) { $('pRes').innerHTML = '<span class="mute">กดปุ่ม 🔎 ค้นหา เพื่อหาตำแหน่ง</span>'; return; }
-  if (hits === null) { $('pRes').innerHTML = '<span class="mute">ค้นหาไม่ได้ตอนนี้ (เช็กอินเทอร์เน็ต) กด 🔎 ค้นหา อีกครั้ง หรือแตะบนแผนที่เพื่อปักหมุดเอง</span>'; return; }
-  geoHits = hits;
-  if (!hits.length) { $('pRes').innerHTML = '<span class="mute">ไม่เจอสถานที่นี้ ลองพิมพ์ชื่ออื่น หรือแตะบนแผนที่เพื่อปักหมุดเอง</span>'; return; }
-  setPick(hits[0], true);
-  $('pmap').scrollIntoView({ behavior: 'smooth', block: 'center' });
-  $('pRes').innerHTML = '<div class="mute">ใช่ที่ไหน? แตะเลือกได้</div>' + hits.map((f, i) => `<button class="chip${i ? '' : ' on'}" data-geo="${i}">📍 ${esc(f.name)}${f.area ? ' · ' + esc(f.area) : ''}</button>`).join('');
-}
-$('pFind').onclick = () => { clearTimeout(geoT); const q = $('pName').value.trim(); if (q.length >= 2) { $('pName').blur(); geoSearch(q, true); } };
-$('pName').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); $('pFind').click(); } });
-$('pRes').addEventListener('click', e => {
-  const b = e.target.closest('[data-geo]'); if (!b) return;
-  setPick(geoHits[+b.dataset.geo], true);
-  [...$('pRes').querySelectorAll('[data-geo]')].forEach(x => x.classList.toggle('on', x === b));
-});
-function drawPlaceMap() {
-  for (const [w, e, c] of [['dog', '🐶', 'g'], ['girl', '👩🏻‍🦰', 'p']]) {
-    const g = D[w]?.gps;
-    if (g && typeof g.lat === 'number') { if (!pmk[w]) pmk[w] = L.marker([g.lat, g.lng], { icon: icon(e, c) }).addTo(pmap); else pmk[w].setLatLng([g.lat, g.lng]); }
-    else if (pmk[w]) { pmap.removeLayer(pmk[w]); pmk[w] = null; }
-  }
-  pmk.places.forEach(m => pmap.removeLayer(m)); pmk.places = [];
-  const myg = D[me]?.gps;
-  Object.entries(D.places || {}).forEach(([id, p]) => {
-    if (typeof p.lat !== 'number') return;
-    const d = myg && typeof myg.lat === 'number' ? `<br>ห่างจากฉัน ${distTxt(km(myg, p))}` : '';
-    const m = L.marker([p.lat, p.lng], { icon: icon('📍', 'o') }).addTo(pmap)
-      .bindPopup(`<b>${esc(p.name)}</b><br>งบ ${esc(p.price)}฿${d}<br><a href="https://www.google.com/maps/dir/?api=1&destination=${+p.lat},${+p.lng}" target="_blank" rel="noopener">นำทาง ↗</a>`);
-    m._pid = id; pmk.places.push(m);
-  });
-}
 function drawMap() {
   for (const [w, e, c] of [['dog', '🐶', 'g'], ['girl', '👩🏻‍🦰', 'p']]) {
     const g = D[w]?.gps;
@@ -385,7 +297,7 @@ function render() {
   const gl = (w, e) => { const g = D[w]?.gps; return g && typeof g.lat === 'number' ? `${e} <b>${esc(nameOf(w))}</b> อัปเดต ${ago(g.at)} • <a href="https://maps.google.com/?q=${+g.lat},${+g.lng}" target="_blank" rel="noopener">นำทาง ↗</a>` : `${e} ${esc(nameOf(w))}: ยังไม่แชร์พิกัด`; };
   const a = D.dog?.gps, b = D.girl?.gps;
   $('gpsInfo').innerHTML = `${gl('dog', '🐶')}<br>${gl('girl', '👩🏻‍🦰')}<br><b style="color:var(--pd)">${a?.lat && b?.lat ? `💕 ห่างกัน ${distTxt(km(a, b))} (ขับรถ ~${Math.max(1, Math.round(km(a, b) / 35 * 60))} นาที)` : 'รอพิกัดทั้งสองเครื่อง'}</b>`;
-  drawMap(); drawPlaceMap();
+  drawMap();
   const meG = D[me]?.gps, oG = D[other()]?.gps, has = g => g && typeof g.lat === 'number';
   const fmtMin = x => x < 60 ? Math.max(1, Math.round(x)) + ' นาที' : (x / 60).toFixed(1) + ' ชม.';
   if (has(meG) && has(oG)) {
@@ -432,12 +344,7 @@ function render() {
   }
   $('overlap').innerHTML = sc.length ? '<b style="color:var(--gd)">📞 เวลาว่างตรงกัน (โทรคุยได้)</b>' + (out.join('') || '<div class="mute">ยังไม่มีช่วงว่างตรงกัน</div>') : '<span class="mute">เพิ่มตารางของทั้งสองคนเพื่อหาเวลาว่าง</span>';
 
-  // places
-  chips($('tiers'), TIERS, tier, v => { tier = v; render(); });
-  const pl = Object.entries(D.places || {}).map(([id, p]) => ({ id, ...p })).filter(p => tier === 'all' || p.tier === tier).sort((x, y) => x.price - y.price);
-  $('places').innerHTML = pl.map(p => `<div class="li"><span ${typeof p.lat === 'number' ? `data-fly="${esc(p.id)}" style="cursor:pointer"` : ''}>${typeof p.lat === 'number' ? '📍' : '🐾'} <b>${esc(p.name)}</b> <span class="free">฿${esc(p.price)}</span>${typeof p.lat === 'number' && typeof D[me]?.gps?.lat === 'number' ? ` <span class="mute">${distTxt(km(D[me].gps, p))}</span>` : ''}</span><span><a href="${esc(okUrl(p.map) || 'https://maps.google.com/?q=' + encodeURIComponent(p.name))}" target="_blank" rel="noopener">แผนที่ ↗</a><button class="x" data-del="places/${esc(p.id)}">✕</button></span></div>`).join('') || '<p class="mute">ยังไม่มีที่เที่ยวในงบนี้ เพิ่มได้ด้านล่าง</p>';
-
-  renderRecs();
+  renderRecs(); renderTrip();
 
   // memories
   const mm = Object.entries(D.memories || {}).sort((x, y) => (y[1].at || 0) - (x[1].at || 0));
@@ -469,14 +376,143 @@ function renderRecs() {
 $('recDone').onchange = e => { recDone = e.target.checked; renderRecs(); };
 
 document.addEventListener('click', e => {
-  const fl = e.target.closest('[data-fly]');
-  if (fl) { const mm = pmk.places.find(x => x._pid === fl.dataset.fly); if (mm) { pmap.setView(mm.getLatLng(), 16); mm.openPopup(); $('pmap').scrollIntoView({ behavior: 'smooth', block: 'center' }); } }
   const d = e.target.closest('[data-del]');
   if (d && confirm('ลบรายการนี้ใช่ไหม?')) remove(R(d.dataset.del)).catch(fail);
   const w = e.target.closest('[data-rdone]');
   if (w) { const it = D.watchlist?.[w.dataset.rdone]; if (it) W('watchlist/' + w.dataset.rdone, { watched: !it.watched }); }
 });
 setInterval(() => room && D && render(), 60000);
+
+// ---------- trip: random places + travel + live budget ----------
+const CATS = { cafe: ['☕', 'คาเฟ่'], food: ['🍜', 'ร้านอาหาร'], mall: ['🛍️', 'ห้าง/ตลาด'], stay: ['🏨', 'ที่พัก'] };
+// [ชื่อ, ราคาประมาณ ต่อคน (ที่พัก = ต่อห้องต่อคืน)]
+const PROV = {
+  'กรุงเทพฯ': { km: 0, fare: 60, ways: ['🚇 BTS/MRT ~฿20–60 ต่อเที่ยว', '🚕 Grab/แท็กซี่ในเมือง ~฿100–250', '⛴️ เรือด่วนเจ้าพระยา ราคาประหยัด'],
+    cafe: [['After You สยามสแควร์', 250], ['Roast ดิ เอ็มควอเทียร์', 450]], food: [['ทิพย์สมัย ผัดไทยประตูผี', 150], ['ตลาดนัดจ๊อดแฟร์', 250]],
+    mall: [['ไอคอนสยาม', 300], ['สยามพารากอน', 300], ['เซ็นทรัลเวิลด์', 300]], stay: [['โรงแรมย่านสุขุมวิท', 1500], ['โรงแรมริมแม่น้ำเจ้าพระยา', 2500]] },
+  'เชียงใหม่': { km: 690, fare: 700, ways: ['✈️ เครื่องบิน ~1 ชม. 15 นาที', '🚌 รถทัวร์ ~9–10 ชม. ~฿500–900/คน', '🚆 รถไฟ ~11–13 ชม.', '🚗 ขับรถ ~8–9 ชม.'],
+    cafe: [['No.39 Café', 200], ['Ristr8to ย่านนิมมาน', 150]], food: [['ข้าวซอยลำดวนฟ้าฮ่าม', 80], ['ถนนคนเดินวัวลาย (วันเสาร์)', 200]],
+    mall: [['เมญ่า ไลฟ์สไตล์ช้อปปิ้งเซ็นเตอร์', 300], ['เซ็นทรัล เฟสติวัล เชียงใหม่', 300], ['One Nimman', 250]], stay: [['ที่พักย่านนิมมาน', 1200], ['ที่พักในคูเมือง', 900]] },
+  'ชลบุรี (พัทยา/บางแสน)': { km: 150, fare: 140, ways: ['🚗 ขับรถ ~2 ชม.', '🚌 รถทัวร์ เอกมัย–พัทยา ~2.5 ชม. ~฿130–150/คน'],
+    cafe: [['คาเฟ่ริมหาดบางแสน', 200], ['คาเฟ่วิวทะเลจอมเทียน', 250]], food: [['ตลาดหนองมน', 150], ['Glass House พัทยา', 600]],
+    mall: [['เทอร์มินอล 21 พัทยา', 300], ['เซ็นทรัล พัทยา', 300]], stay: [['ที่พักย่านจอมเทียน', 1200], ['ที่พักริมหาดบางแสน', 900]] },
+  'ประจวบฯ (หัวหิน)': { km: 200, fare: 220, ways: ['🚗 ขับรถ ~3 ชม.', '🚐 รถตู้/รถทัวร์ ~3.5–4 ชม. ~฿200–250/คน', '🚆 รถไฟ ~4–5 ชม.'],
+    cafe: [['เพลินวาน (ตลาดย้อนยุค)', 150], ['คาเฟ่ริมหาดหัวหิน', 250]], food: [['ตลาดโต้รุ่งหัวหิน', 200], ['ตลาดซิคาดา (ศุกร์–อาทิตย์)', 200]],
+    mall: [['บลูพอร์ต หัวหิน', 300], ['มาร์เก็ตวิลเลจ หัวหิน', 250]], stay: [['โรงแรมริมหาดหัวหิน', 2000], ['ที่พักในเมืองหัวหิน', 900]] },
+  'กาญจนบุรี': { km: 130, fare: 130, ways: ['🚗 ขับรถ ~2–2.5 ชม.', '🚌 รถทัวร์/รถตู้ ~3 ชม. ~฿120–150/คน', '🚆 รถไฟสายน้ำตกจากสถานีธนบุรี ~3 ชม.'],
+    cafe: [['คาเฟ่ริมแม่น้ำแคว', 180], ['คาเฟ่วิวภูเขาในเมืองกาญจน์', 180]], food: [['ร้านอาหารแพริมแม่น้ำแคว', 300], ['ถนนคนเดินกาญจนบุรี', 150]],
+    mall: [['โรบินสัน กาญจนบุรี', 250]], stay: [['แพพักริมน้ำ ไทรโยค', 2000], ['ที่พักในเมืองกาญจน์', 800]] },
+  'ภูเก็ต': { km: 840, fare: 1000, ways: ['✈️ เครื่องบิน ~1 ชม. 20 นาที', '🚌 รถทัวร์ ~12–13 ชม. ~฿900–1,200/คน', '🚗 ขับรถ ~11–12 ชม.'],
+    cafe: [['คาเฟ่ย่านเมืองเก่าภูเก็ต (ถนนถลาง)', 150], ['คาเฟ่วิวทะเลกะตะ', 250]], food: [['ถนนคนเดินหลาดใหญ่ (วันอาทิตย์)', 200], ['ร้านอาหารทะเลราไวย์', 500]],
+    mall: [['เซ็นทรัล ภูเก็ต', 300], ['จังซีลอน ป่าตอง', 300]], stay: [['ที่พักย่านกะตะ–กะรน', 1800], ['ที่พักย่านเมืองเก่า', 1000]] }
+};
+// วิธีไปด้วยขนส่งสาธารณะ (จากกรุงเทพฯ) — ข้อมูลโดยประมาณ ควรเช็กรอบรถและราคาก่อนเดินทาง
+const BUS = {
+  'กรุงเทพฯ': [
+    ['🚇 ห้าง/ย่านกลางเมือง', 'BTS ลงสถานีสยาม (สยามพารากอน, สยามสแควร์) หรือชิดลม (เซ็นทรัลเวิลด์), BTS พร้อมพงษ์ (ดิ เอ็มควอเทียร์)'],
+    ['🚝 ไอคอนสยาม', 'BTS สายสีลม ลงสถานีกรุงธนบุรี ต่อรถไฟฟ้าสายสีทอง ลงสถานีเจริญนคร หรือนั่งเรือข้ามฟากจากท่าเรือสาทร (BTS สะพานตากสิน)'],
+    ['🚇 ตลาดนัดจ๊อดแฟร์', 'MRT สายสีน้ำเงิน ลงสถานีพระราม 9 แล้วเดินต่อ'],
+    ['⛴️ ย่านเมืองเก่า/ริมน้ำ', 'เรือด่วนเจ้าพระยาจากท่าสาทร (ติด BTS สะพานตากสิน) ขึ้นไปท่าเตียน ท่าช้าง ท่าพระอาทิตย์']
+  ],
+  'เชียงใหม่': [
+    ['✈️ เครื่องบิน (เร็วสุด)', 'บินจากดอนเมืองหรือสุวรรณภูมิ ลงสนามบินเชียงใหม่ ต่อ Grab/แท็กซี่เข้าเมืองหรือนิมมาน ~15–20 นาที'],
+    ['🚌 รถทัวร์', 'ขึ้นที่สถานีขนส่งหมอชิต 2 (จตุจักร ต่อแท็กซี่/Grab จาก BTS หมอชิต หรือ MRT จตุจักร) ลงที่ บขส. อาเขต เชียงใหม่ รอบกลางคืนหลับบนรถได้'],
+    ['🚆 รถไฟ', 'ขึ้นที่สถานีกรุงเทพอภิวัฒน์ (ต่อจาก MRT บางซื่อ) ลงสถานีเชียงใหม่ แนะนำรถนอนตู้ปรับอากาศ จองผ่าน D-Ticket ของการรถไฟ'],
+    ['🛻 เที่ยวในเมือง', 'รถแดง (สองแถว) โบกได้ทั่วเมือง ตกลงราคาก่อนขึ้น หรือใช้ Grab']
+  ],
+  'ชลบุรี (พัทยา/บางแสน)': [
+    ['🚌 ไปพัทยา', 'ขึ้นรถทัวร์ที่สถานีขนส่งเอกมัย (ติด BTS เอกมัย) ลง บขส. พัทยา แล้วต่อสองแถว/Grab เข้าหาด'],
+    ['🚐 ไปบางแสน', 'ขึ้นรถทัวร์หรือรถตู้สายบางแสนจากสถานีขนส่งเอกมัย ลงย่านหาดบางแสน'],
+    ['🛻 เที่ยวในพัทยา', 'สองแถววิ่งวนถนนเลียบหาดและถนนพัทยาสาย 2 โบกขึ้น กดกริ่งลง จ่ายตอนลง']
+  ],
+  'ประจวบฯ (หัวหิน)': [
+    ['🚐 รถตู้/รถทัวร์', 'ขึ้นที่สถานีขนส่งสายใต้ใหม่ (ถนนบรมราชชนนี ต่อแท็กซี่/Grab) ลงในเมืองหัวหิน'],
+    ['🚆 รถไฟ', 'ขึ้นที่สถานีกรุงเทพอภิวัฒน์ ลงสถานีหัวหิน (สถานีไม้สวย ถ่ายรูปได้) เดินไปตลาดโต้รุ่งได้'],
+    ['🛻 เที่ยวในเมือง', 'สองแถวสีเขียววิ่งถนนเพชรเกษม ไปเขาตะเกียบ/มาร์เก็ตวิลเลจ หรือใช้ Grab']
+  ],
+  'กาญจนบุรี': [
+    ['🚐 รถตู้/รถทัวร์', 'ขึ้นที่สถานีขนส่งสายใต้ใหม่ ลง บขส. กาญจนบุรี ในตัวเมือง'],
+    ['🚆 รถไฟสายน้ำตก', 'ขึ้นที่สถานีธนบุรี (ใกล้ รพ.ศิริราช นั่งเรือด่วนลงท่ารถไฟ) ลงสถานีกาญจนบุรีหรือสถานีสะพานข้ามแม่น้ำแคว วิวสวย นั่งชิลๆ'],
+    ['🛵 เที่ยวในเมือง', 'สามล้อ/สองแถว หรือเช่ามอเตอร์ไซค์/จักรยานแถวถนนแม่น้ำแคว']
+  ],
+  'ภูเก็ต': [
+    ['✈️ เครื่องบิน (เร็วสุด)', 'บินจากดอนเมืองหรือสุวรรณภูมิ ลงสนามบินภูเก็ต ต่อรถบัสสนามบินเข้าเมือง หรือ Smart Bus ไปหาดป่าตอง/กะตะ'],
+    ['🚌 รถทัวร์', 'ขึ้นที่สถานีขนส่งสายใต้ใหม่ ลง บขส. ภูเก็ต แล้วต่อ Grab/แท็กซี่'],
+    ['🚎 เที่ยวในเมือง', 'รถโพถ้อง (สองแถวไม้) วิ่งจากตัวเมืองไปหาดต่างๆ ราคาประหยัด หรือใช้ Grab']
+  ]
+};
+const transit = dest => `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(dest)}&travelmode=transit`;
+const drive = dest => `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(dest)}&travelmode=driving`;
+const FUEL = 35, KMPL = 12; // ค่าน้ำมันต่อลิตร, กม.ต่อลิตร (โดยประมาณ)
+$('tProv').innerHTML = Object.keys(PROV).map(k => `<option>${k}</option>`).join('');
+$('aCat').innerHTML = Object.entries(CATS).map(([k, [e, l]]) => `<option value="${k}">${e} ${l}</option>`).join('');
+const money = n => '฿' + Math.round(n).toLocaleString();
+function pool(prov, cat) {
+  const base = (PROV[prov]?.[cat] || []).map(([n, p]) => ({ n, p }));
+  const mine = Object.values(D.myPlaces || {}).filter(x => x.prov === prov && x.cat === cat).map(x => ({ n: x.name, p: +x.price || 0, own: true }));
+  return base.concat(mine);
+}
+const pick = arr => arr.length ? arr[Math.floor(Math.random() * arr.length)] : null;
+function rollAll() {
+  const prov = $('tProv').value, picks = {};
+  for (const c of Object.keys(CATS)) { if (c === 'stay' && +$('tDays').value === 1) continue; const x = pick(pool(prov, c)); if (x) picks[c] = x; }
+  set(R('trip'), { prov, days: +$('tDays').value, mode: D.trip?.mode || 'public', picks, by: me, at: serverTimestamp() }).catch(fail);
+}
+$('tRoll').onclick = rollAll;
+$('tDays').onchange = () => D.trip && W('trip', { days: +$('tDays').value });
+function renderTrip() {
+  const t = D.trip;
+  if (document.activeElement !== $('tProv') && t?.prov) $('tProv').value = t.prov;
+  if (document.activeElement !== $('tDays') && t?.days) $('tDays').value = t.days;
+  const mode = t?.mode || 'public';
+  const prov = t?.prov || $('tProv').value, P = PROV[prov], days = t?.days || +$('tDays').value, nights = days - 1;
+  $('tPicks').innerHTML = t ? Object.keys(CATS).filter(c => !(c === 'stay' && nights < 1)).map(c => {
+    const x = t.picks?.[c], [e, l] = CATS[c];
+    const q = x ? `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(x.n + ' ' + prov)}` : '';
+    return `<div class="li"><span>${e} <b>${l}</b><br>${x ? `${esc(x.n)}${x.own ? ' 💜' : ''} <span class="free">~${money(x.p)}${c === 'stay' ? '/คืน' : '/คน'}</span>` : '<span class="mute">ยังไม่มีในวงสุ่ม</span>'}</span>
+      <span style="white-space:nowrap">${x ? `<a href="${q}" target="_blank" rel="noopener">แผนที่</a> <a href="${mode === 'car' ? drive(x.n + ' ' + prov) : transit(x.n + ' ' + prov)}" target="_blank" rel="noopener">${mode === 'car' ? '🚗' : '🚌'} ไปยังไง</a> ` : ''}<button class="chip" data-reroll="${c}">🎲</button></span></div>`;
+  }).join('') + `<p class="mute">สุ่มโดย ${esc(nameOf(t.by))} ${ago(t.at)}</p>` : '<p class="mute">เลือกจังหวัดแล้วกดสุ่มได้เลย ผลสุ่มจะขึ้นที่เครื่องแฟนด้วย</p>';
+  chips($('tModes'), [['public', '🚌 ขนส่งสาธารณะ'], ['car', '🚗 ขับรถไปเอง']], mode, v => t ? W('trip', { mode: v }) : toast('🎲', 'สุ่มทริปก่อนนะ'));
+  $('tWays').innerHTML = (mode === 'public'
+    ? `<b>🧭 ไปยังไงด้วยขนส่งสาธารณะ</b>` + (BUS[prov] || []).map(([h, d], i) => `<div class="li" style="display:block"><b>${i + 1}. ${h}</b><br>${d}</div>`).join('')
+      + `<a class="b bg" style="display:inline-block;text-decoration:none" href="${transit(prov)}" target="_blank" rel="noopener">🚌 ดูเส้นทางรถสาธารณะจากที่ฉันอยู่</a>`
+    : `<b>🚗 ขับรถไปเอง</b>` + P.ways.filter(w => w.startsWith('🚗')).map(w => `<div>${w}</div>`).join('')
+      + `<a class="b bg" style="display:inline-block;text-decoration:none" href="${drive(prov)}" target="_blank" rel="noopener">🧭 นำทางด้วย Google Maps</a>`)
+    + `<div class="mute" style="margin-top:6px">ตัวเลือกทั้งหมด: ${P.ways.join(' • ')}${P.km ? ` • ระยะทางประมาณ ${P.km} กม.` : ''}</div>`;
+  // estimate
+  const travel = P.km === 0 ? P.fare * 2 * days : mode === 'car' ? P.km * 2 / KMPL * FUEL : P.fare * 2 * 2;
+  const pk = t?.picks || {}, stay = nights > 0 ? (pk.stay?.p || 0) * nights : 0;
+  const eat = ((pk.food?.p || 0) * 2 + (pk.cafe?.p || 0)) * 2 * days, shop = (pk.mall?.p || 0) * 2;
+  const est = travel + stay + eat + shop;
+  const ex = Object.entries(D.tripExp || {}).sort((a, b) => (b[1].at || 0) - (a[1].at || 0));
+  const paid = { girl: 0, dog: 0 }; ex.forEach(([, x]) => paid[x.by] = (paid[x.by] || 0) + (+x.amount || 0));
+  const spent = paid.girl + paid.dog, left = est - spent, half = spent / 2;
+  const settle = Math.abs(paid.girl - half) < 1 ? 'จ่ายเท่ากันแล้ว 💜💚' : paid.girl > half ? `${esc(nameOf('dog'))} โอนให้ ${esc(nameOf('girl'))} ${money(paid.girl - half)}` : `${esc(nameOf('girl'))} โอนให้ ${esc(nameOf('dog'))} ${money(paid.dog - half)}`;
+  $('tEst').innerHTML = `<b>ประมาณการ ${days} วัน${nights ? ' ' + nights + ' คืน' : ''} (2 คน)</b><br>
+    ${mode === 'car' && P.km ? `🚗 ค่าน้ำมันไป-กลับ ~${money(travel)} <span class="mute">(~฿${FUEL}/ลิตร, ${KMPL} กม./ลิตร)</span>` : `🚌 ค่าเดินทางไป-กลับ ~${money(travel)}`}<br>
+    🏨 ที่พัก ~${money(stay)} • 🍜☕ อาหาร/คาเฟ่ ~${money(eat)} • 🛍️ ช้อป ~${money(shop)}<br>
+    <b style="font-size:15px;color:var(--pd)">รวมประมาณ ${money(est)} (คนละ ${money(est / 2)})</b><br>
+    💳 จ่ายจริงแล้ว <b>${money(spent)}</b> • ${left >= 0 ? `เหลืองบ <b style="color:var(--gd)">${money(left)}</b>` : `<b style="color:#ef4444">เกินงบ ${money(-left)}</b>`}<br>
+    💜 ${esc(nameOf('girl'))} จ่าย ${money(paid.girl)} • 💚 ${esc(nameOf('dog'))} จ่าย ${money(paid.dog)}<br>⚖️ ${spent ? settle : 'ยังไม่มีรายการจ่าย'}`;
+  $('tExp').innerHTML = ex.map(([k, x]) => `<div class="li"><span>${x.by === 'girl' ? '💜' : '💚'} ${esc(x.title)} <span class="mute">${ago(x.at)}</span></span><span><b>${money(+x.amount || 0)}</b><button class="x" data-del="tripExp/${esc(k)}">✕</button></span></div>`).join('')
+    + (ex.length ? '<button class="b bl" id="xClear">ล้างรายการจ่ายทั้งหมด</button>' : '');
+  if ($('xClear')) $('xClear').onclick = () => confirm('ล้างรายการจ่ายทั้งหมดของทริปนี้?') && set(R('tripExp'), null).catch(fail);
+}
+$('tPicks').addEventListener('click', e => {
+  const b = e.target.closest('[data-reroll]'); if (!b || !D.trip) return;
+  const c = b.dataset.reroll, cur = D.trip.picks?.[c]?.n, opts = pool(D.trip.prov, c), others = opts.filter(x => x.n !== cur);
+  const x = pick(others.length ? others : opts); if (x) W('trip/picks', { [c]: x });
+});
+$('xAdd').onclick = () => {
+  const title = $('xTitle').value.trim(), amount = Number($('xAmt').value);
+  if (!title || !(amount > 0)) return toast('💸', 'ใส่ชื่อรายการและจำนวนเงินก่อนนะ');
+  push(R('tripExp'), { title, amount, by: me, at: serverTimestamp() }).then(() => { $('xTitle').value = $('xAmt').value = ''; }).catch(fail);
+};
+$('aAdd').onclick = () => {
+  const name = $('aName').value.trim(); if (!name) return toast('➕', 'ใส่ชื่อร้านก่อนนะ');
+  push(R('myPlaces'), { prov: $('tProv').value, cat: $('aCat').value, name, price: Number($('aPrice').value) || 0 })
+    .then(() => { $('aName').value = $('aPrice').value = ''; toast('💜', 'เพิ่มเข้าวงสุ่มแล้ว'); }).catch(fail);
+};
 
 // ---------- GPS ----------
 $('gpsBtn').onclick = () => {
@@ -502,15 +538,6 @@ $('sAdd').onclick = () => {
   const title = $('sTitle').value.trim(), start = $('sStart').value, end = $('sEnd').value;
   if (!title) return toast('📚', 'ใส่ชื่อวิชาก่อนนะ'); if (toMin(end) <= toMin(start)) return toast('⏰', 'เวลาเลิกต้องมากกว่าเวลาเริ่ม');
   push(R('schedules'), { who: me, day: +$('sDay').value, title, start, end }).then(() => $('sTitle').value = '').catch(fail);
-};
-$('pAdd').onclick = () => {
-  const name = $('pName').value.trim(), price = Number($('pPrice').value) || 0, raw = $('pMap').value.trim();
-  if (!name) return toast('🗺️', 'ใส่ชื่อสถานที่ก่อนนะ'); if (raw && !okUrl(raw)) return toast('🔗', 'ลิงก์ต้องขึ้นต้นด้วย https://');
-  const p = { name, price, tier: price < 300 ? 'low' : price <= 800 ? 'mid' : 'high', map: raw };
-  const c = raw.match(/[@?=/](-?\d{1,2}\.\d+),\s*(-?\d{1,3}\.\d+)/);
-  if (pickLL) { p.lat = pickLL.lat; p.lng = pickLL.lng; } else if (c) { p.lat = +c[1]; p.lng = +c[2]; }
-  if (typeof p.lat !== 'number') return toast('📍', 'แตะบนแผนที่เพื่อปักหมุดก่อน หรือใส่ลิงก์ที่มีพิกัด');
-  push(R('places'), p).then(() => { $('pName').value = $('pPrice').value = $('pMap').value = ''; clearPick(); toast('📍', 'ปักหมุดที่เที่ยวแล้ว'); }).catch(fail);
 };
 $('rAdd').onclick = () => {
   const title = $('rTitle').value.trim(), link = $('rLink').value.trim();
