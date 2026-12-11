@@ -48,6 +48,7 @@ input,select{width:100%;padding:9px 11px;border:1.5px solid #e5e7eb;border-radiu
 .pin{width:36px;height:36px;border-radius:50%;background:#fff;display:grid;place-items:center;font-size:19px;box-shadow:0 3px 10px #0004}
 .pin.g{border:3px solid var(--g)}.pin.p{border:3px solid var(--p)}.pin.o{border:2px solid #f59e0b;width:28px;height:28px;font-size:14px}
 .dist{background:#fff!important;border:2px solid var(--p)!important;border-radius:99px!important;font-weight:700;color:var(--pd)!important}.dist::before{display:none}
+.nud{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}.nud button{background:linear-gradient(#faf5ff,#ecfdf5);border:1.5px solid var(--pb);border-radius:12px;padding:6px 2px;font-size:20px}.nud small{display:block;font-size:10px;color:var(--pd);font-weight:600}
 .stk{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}.stk button{background:linear-gradient(#faf5ff,#ecfdf5);border:1.5px solid var(--pb);border-radius:14px;padding:8px 2px;font-size:18px}.stk small{display:block;font-size:10px;color:var(--pd);font-weight:600}
 .rec{background:var(--ps);border:1px solid var(--pb);border-radius:14px;padding:10px 12px;margin-bottom:8px;font-size:13px}.rec.done{background:var(--gs);border-color:var(--gb);opacity:.85}
 .plat{color:#fff;font-size:10px;font-weight:600;padding:2px 8px;border-radius:99px;white-space:nowrap}
@@ -82,9 +83,13 @@ nav button{background:none;font-size:10px;color:var(--m)}nav span{display:block;
  <div class="card"><div class="scroll" id="quick"></div><p class="mute" style="margin:6px 0 0">แตะสถานะเดิมอีกครั้งเพื่อยกเลิก</p></div>
  <div class="card"><div class="ct"><span>เช็กอินความรู้สึกวันนี้</span></div>
   <div class="moods" id="moods"></div><div id="needs"></div><p class="mute" id="partnerMood"></p></div>
+ <div class="card"><div class="ct"><span>🔔 เตือนแฟน</span><span class="pill" id="nCount" hidden></span></div>
+  <div class="nud" id="nBtns"></div>
+  <div class="row" style="margin-top:8px"><input id="nText" maxlength="40" placeholder="เตือนเรื่องอื่น สั้นๆ เช่น ชาร์จแบตด้วย"><button class="b" id="nSend" style="flex:0 0 auto;margin-bottom:8px">ส่ง</button></div>
+  <div id="nList"></div></div>
  <div class="card cg"><div class="ct"><span>📍 GPS Live</span><span><button class="b bl" id="fitBtn">โฟกัสคู่เรา</button> <button class="b bg" id="gpsBtn">เริ่มแชร์</button></span></div>
   <div class="bigd" id="distBig"></div><div id="map"></div><div id="gpsInfo" style="font-size:12px;line-height:1.7"></div>
-  <p class="mute">อัปเดตทุก 15 วินาทีขณะเปิดแอป ปิดแอปแล้วพิกัดจะถูกลบอัตโนมัติ</p></div>
+  <p class="mute">อัปเดตทุก 15 วินาทีขณะเปิดแอป (จอจะไม่ดับเองระหว่างแชร์) ถ้าปิดแอป แฟนจะเห็นตำแหน่งล่าสุดพร้อมเวลา และเปิดแอปใหม่จะแชร์ต่อให้อัตโนมัติ กด “หยุดแชร์” เพื่อลบพิกัด</p></div>
  <div class="card"><div class="ct">ส่งสติกเกอร์หาแฟน 🐶💕👩🏻‍🦰</div><div class="stk" id="stk"></div></div>
 </div>
 
@@ -144,6 +149,9 @@ nav button{background:none;font-size:10px;color:var(--m)}nav span{display:block;
   <label class="mute">รูปโปรไฟล์ของฉัน (ครอปจัตุรัสให้อัตโนมัติ)</label><input id="myPhoto" type="file" accept="image/*">
   <div class="row"><button class="b" id="saveProfile">บันทึกโปรไฟล์</button><button class="b bl" id="resetPhoto">ใช้อีโมจิ</button></div>
   <hr style="border:0;border-top:1px dashed #e5e7eb;margin:14px 0">
+  <label class="mute">🔔 แจ้งเตือนบนมือถือ (เด้งแม้ไม่ได้เปิดแอป)</label>
+  <button class="b bg" id="pushBtn">เปิดการแจ้งเตือน</button><p class="mute" id="pushInfo">ต้องเปิดแยกทั้งสองเครื่อง</p>
+  <hr style="border:0;border-top:1px dashed #e5e7eb;margin:14px 0">
   <label class="mute">❤️ วันที่เริ่มคบกัน</label><input id="startDate" type="date">
   <button class="b" id="saveStart">บันทึกวันเริ่มคบ</button><p class="mute" id="anniInfo"></p>
   <hr style="border:0;border-top:1px dashed #e5e7eb;margin:14px 0">
@@ -162,6 +170,7 @@ nav button{background:none;font-size:10px;color:var(--m)}nav span{display:block;
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
 import { getAuth, signInAnonymously } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+import { getMessaging, getToken, isSupported } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-messaging.js";
 import { getDatabase, ref, set, update, push, remove, onValue, onDisconnect, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
 
 const app = initializeApp({
@@ -270,6 +279,8 @@ async function join(code, role) {
   setTimeout(() => map.invalidateSize(), 100);
   if (unsub) unsub();
   lastStk = null; seenRec = null;
+  try { if (localStorage.getItem('nearu_gps') === '1' && watchId === null) startGPS(); } catch (e) {}
+  if ('Notification' in window && Notification.permission === 'granted') enablePush(true);
   unsub = onValue(R(''), s => { D = s.val() || {}; render(); }, e => { console.error(e); $('sub').textContent = 'ไม่มีสิทธิ์อ่านห้องนี้'; });
 }
 $('jGirl').onclick = () => join($('jCode').value, 'girl');
@@ -294,7 +305,7 @@ function render() {
   $('partnerMood').textContent = `${nameOf(other())}: ${[o.mood, o.need].filter(Boolean).join(' ') || 'รอเช็กอินวันนี้'} ${ago(o.moodAt)}`;
 
   // GPS
-  const gl = (w, e) => { const g = D[w]?.gps; return g && typeof g.lat === 'number' ? `${e} <b>${esc(nameOf(w))}</b> อัปเดต ${ago(g.at)} • <a href="https://maps.google.com/?q=${+g.lat},${+g.lng}" target="_blank" rel="noopener">นำทาง ↗</a>` : `${e} ${esc(nameOf(w))}: ยังไม่แชร์พิกัด`; };
+  const gl = (w, e) => { const g = D[w]?.gps; return g && typeof g.lat === 'number' ? `${e} <b>${esc(nameOf(w))}</b> ${Date.now() - (g.at || 0) < 120000 ? '🟢 สด' : '📍 ตำแหน่งล่าสุด'} ${ago(g.at)} • <a href="https://maps.google.com/?q=${+g.lat},${+g.lng}" target="_blank" rel="noopener">นำทาง ↗</a>` : `${e} ${esc(nameOf(w))}: ยังไม่แชร์พิกัด`; };
   const a = D.dog?.gps, b = D.girl?.gps;
   $('gpsInfo').innerHTML = `${gl('dog', '🐶')}<br>${gl('girl', '👩🏻‍🦰')}<br><b style="color:var(--pd)">${a?.lat && b?.lat ? `💕 ห่างกัน ${distTxt(km(a, b))} (ขับรถ ~${Math.max(1, Math.round(km(a, b) / 35 * 60))} นาที)` : 'รอพิกัดทั้งสองเครื่อง'}</b>`;
   drawMap();
@@ -344,7 +355,7 @@ function render() {
   }
   $('overlap').innerHTML = sc.length ? '<b style="color:var(--gd)">📞 เวลาว่างตรงกัน (โทรคุยได้)</b>' + (out.join('') || '<div class="mute">ยังไม่มีช่วงว่างตรงกัน</div>') : '<span class="mute">เพิ่มตารางของทั้งสองคนเพื่อหาเวลาว่าง</span>';
 
-  renderRecs(); renderTrip();
+  renderRecs(); renderTrip(); renderNudges();
 
   // memories
   const mm = Object.entries(D.memories || {}).sort((x, y) => (y[1].at || 0) - (x[1].at || 0));
@@ -514,23 +525,87 @@ $('aAdd').onclick = () => {
     .then(() => { $('aName').value = $('aPrice').value = ''; toast('💜', 'เพิ่มเข้าวงสุ่มแล้ว'); }).catch(fail);
 };
 
+// ---------- nudges: ส่งเตือนแฟน ----------
+const NUDGES = [['🛁', 'อาบน้ำด้วยนะ', 'อาบน้ำ'], ['🍚', 'กินข้าวด้วยนะ', 'กินข้าว'], ['💊', 'กินยาด้วยนะ', 'กินยา'], ['💧', 'ดื่มน้ำเยอะๆ นะ', 'ดื่มน้ำ'],
+  ['😴', 'นอนได้แล้วนะ', 'นอน'], ['📚', 'อ่านหนังสือด้วยนะ', 'อ่านหนังสือ'], ['🏠', 'ถึงบ้านแล้วบอกด้วยนะ', 'ถึงบ้านบอก'], ['☂️', 'อย่าลืมพกร่มนะ', 'พกร่ม']];
+let seenNud = null;
+$('nBtns').innerHTML = NUDGES.map(([e, , l], i) => `<button data-n="${i}">${e}<small>${l}</small></button>`).join('');
+const sendNudge = (emoji, text) => push(R('nudges'), { emoji, text, from: me, at: serverTimestamp(), done: false }).then(() => toast(emoji, 'ส่งเตือนแล้ว!')).catch(fail);
+$('nBtns').onclick = e => { const b = e.target.closest('[data-n]'); if (b) sendNudge(NUDGES[b.dataset.n][0], NUDGES[b.dataset.n][1]); };
+$('nSend').onclick = () => { const t = $('nText').value.trim(); if (!t) return toast('🔔', 'พิมพ์เรื่องที่จะเตือนก่อนนะ'); sendNudge('🔔', t).then(() => $('nText').value = ''); };
+$('nText').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); $('nSend').click(); } });
+function renderNudges() {
+  const all = Object.entries(D.nudges || {}).sort((a, b) => (b[1].at || 0) - (a[1].at || 0));
+  if (seenNud === null) seenNud = new Map(all.map(([id, n]) => [id, !!n.done]));
+  else all.forEach(([id, n]) => {
+    const prev = seenNud.get(id);
+    if (prev === undefined && n.from !== me) toast(n.emoji, `${nameOf(n.from)}: ${n.text}`);
+    if (prev === false && n.done && n.from === me) toast('✅', `${nameOf(other())} รับทราบแล้ว: ${n.text}`);
+    seenNud.set(id, !!n.done);
+  });
+  const pending = all.filter(([, n]) => n.from !== me && !n.done).length;
+  $('nCount').hidden = !pending; $('nCount').textContent = `ถูกเตือน ${pending} เรื่อง`;
+  $('nList').innerHTML = all.slice(0, 8).map(([id, n]) => {
+    const mine = n.from === me;
+    return `<div class="li" style="${mine ? '' : 'border-left:4px solid var(--p)'}"><span>${esc(n.emoji)} <b>${esc(n.text)}</b><br><span class="mute">${mine ? 'ฉันเตือน ' + esc(nameOf(other())) : esc(nameOf(n.from)) + ' เตือนฉัน'} • ${ago(n.at)}${n.done ? ' • ✅ รับทราบแล้ว' : mine ? ' • รอรับทราบ' : ''}</span></span>
+      ${!mine && !n.done ? `<button class="chip on" data-nok="${esc(id)}">รับทราบ ✓</button>` : `<button class="x" data-del="nudges/${esc(id)}">✕</button>`}</div>`;
+  }).join('') || '<p class="mute">กดปุ่มด้านบนเพื่อเตือนแฟนได้เลย 💜💚</p>';
+}
+document.addEventListener('click', e => { const b = e.target.closest('[data-nok]'); if (b) W('nudges/' + b.dataset.nok, { done: true, doneAt: serverTimestamp() }); });
+
+// ---------- push notifications (Firebase Cloud Messaging) ----------
+const VAPID_KEY = 'วาง_WEB_PUSH_KEY_ตรงนี้'; // Firebase Console > Project settings > Cloud Messaging > Web Push certificates
+const isIOS = /iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+const standalone = matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+async function enablePush(silent) {
+  const info = m => { $('pushInfo').textContent = m; if (!silent) toast('🔔', m); };
+  try {
+    if (!room || !me) return;
+    if (isIOS && !standalone) return info('บน iPhone/iPad กดปุ่มแชร์ ⬆️ แล้วเลือก “เพิ่มไปยังหน้าจอโฮม” จากนั้นเปิดแอปจากไอคอนแล้วกดปุ่มนี้อีกครั้ง');
+    if (!('Notification' in window) || !(await isSupported())) return info('เครื่องหรือเบราว์เซอร์นี้ยังไม่รองรับ (iPhone ต้องเป็น iOS 16.4 ขึ้นไป)');
+    if (VAPID_KEY.length < 40) return info('ยังไม่ได้ใส่ VAPID_KEY ในโค้ด');
+    const perm = silent ? Notification.permission : await Notification.requestPermission();
+    if (perm !== 'granted') return info(perm === 'denied' ? 'การแจ้งเตือนถูกปิดอยู่ ไปเปิดในการตั้งค่าของเครื่องก่อนนะ' : 'ยังไม่ได้อนุญาตการแจ้งเตือน');
+    const reg = await navigator.serviceWorker.register('./sw.js');
+    await navigator.serviceWorker.ready;
+    const token = await getToken(getMessaging(app), { vapidKey: VAPID_KEY, serviceWorkerRegistration: reg });
+    if (!token) return info('ขอสิทธิ์แจ้งเตือนไม่สำเร็จ ลองใหม่อีกครั้ง');
+    const key = token.slice(-60).replace(/[.#$\[\]\/]/g, '_');
+    await set(R(`pushTokens/${me}/${key}`), { token, url: location.href.split('#')[0], at: serverTimestamp() });
+    $('pushBtn').textContent = '🔔 เปิดแจ้งเตือนแล้ว';
+    info('เปิดแจ้งเตือนเครื่องนี้แล้ว 💜💚');
+  } catch (e) { console.error(e); info('เปิดแจ้งเตือนไม่สำเร็จ: ' + (e.code || e.message)); }
+}
+$('pushBtn').onclick = () => enablePush(false);
+
 // ---------- GPS ----------
-$('gpsBtn').onclick = () => {
-  const btn = $('gpsBtn');
-  if (watchId !== null) {
-    navigator.geolocation.clearWatch(watchId); watchId = null;
-    set(R(me + '/gps'), null).catch(fail); btn.textContent = 'เริ่มแชร์'; btn.className = 'b bg'; return;
-  }
+let wakeLock = null;
+async function keepAwake() {
+  try { if (watchId !== null && document.visibilityState === 'visible' && 'wakeLock' in navigator) wakeLock = await navigator.wakeLock.request('screen'); } catch (e) {}
+}
+document.addEventListener('visibilitychange', keepAwake);
+function gpsUI(on) { $('gpsBtn').textContent = on ? 'หยุดแชร์' : 'เริ่มแชร์'; $('gpsBtn').className = on ? 'b br' : 'b bg'; }
+function stopGPS() {
+  if (watchId !== null) navigator.geolocation.clearWatch(watchId);
+  watchId = null; try { localStorage.removeItem('nearu_gps'); } catch (e) {}
+  try { wakeLock?.release(); } catch (e) {} wakeLock = null;
+  set(R(me + '/gps'), null).catch(fail); gpsUI(false);
+}
+function startGPS() {
   if (!navigator.geolocation) return toast('📍', 'อุปกรณ์นี้ไม่รองรับ GPS');
-  onDisconnect(R(me + '/gps')).remove();
   lastGps = 0;
   watchId = navigator.geolocation.watchPosition(pos => {
     if (Date.now() - lastGps < 15000) return;
     lastGps = Date.now();
     set(R(me + '/gps'), { lat: pos.coords.latitude, lng: pos.coords.longitude, at: serverTimestamp() }).catch(fail);
-  }, () => { navigator.geolocation.clearWatch(watchId); watchId = null; btn.textContent = 'เริ่มแชร์'; btn.className = 'b bg'; toast('📍', 'กรุณากดอนุญาตตำแหน่งในการตั้งค่าเบราว์เซอร์ก่อนนะ'); }, { enableHighAccuracy: true, maximumAge: 10000 });
-  btn.textContent = 'หยุดแชร์'; btn.className = 'b br';
-};
+  }, err => {
+    navigator.geolocation.clearWatch(watchId); watchId = null; gpsUI(false);
+    if (err.code === 1) { try { localStorage.removeItem('nearu_gps'); } catch (e) {} toast('📍', 'กรุณากดอนุญาตตำแหน่งในการตั้งค่าเบราว์เซอร์ก่อนนะ'); }
+  }, { enableHighAccuracy: true, maximumAge: 10000 });
+  try { localStorage.setItem('nearu_gps', '1'); } catch (e) {}
+  gpsUI(true); keepAwake();
+}
+$('gpsBtn').onclick = () => watchId !== null ? stopGPS() : startGPS();
 
 // ---------- forms ----------
 $('eAdd').onclick = () => { const title = $('eTitle').value.trim(), date = $('eDate').value; if (!title || !date) return toast('🗓️', 'ใส่ชื่อและวันที่ก่อนนะ'); push(R('events'), { title, date }).then(() => $('eTitle').value = '').catch(fail); };
